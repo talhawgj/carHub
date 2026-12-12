@@ -48,7 +48,7 @@ export default function NotificationsBadge() {
   const unreadCount = notifications.filter(n => !n.is_read).length;
 
   const markAsRead = async () => {
-    if (unreadCount === 0) return;
+    if (unreadCount === 0 || !user?.id) return;
     const supabase = getSupabaseClient();
     
     // Optimistic update
@@ -57,7 +57,7 @@ export default function NotificationsBadge() {
     await supabase
       .from('notifications')
       .update({ is_read: true })
-      .eq('user_id', user?.id)
+      .eq('user_id', user.id)
       .eq('is_read', false);
   };
 
@@ -70,7 +70,7 @@ export default function NotificationsBadge() {
           setOpen(!open);
           if (!open) markAsRead();
         }}
-        className="relative p-2 text-white hover:bg-white/10 rounded-full transition"
+        className="relative p-2 text-slate-700 hover:bg-slate-900/5 rounded-full transition"
       >
         <svg width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
           <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>

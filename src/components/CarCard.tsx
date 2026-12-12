@@ -2,6 +2,8 @@
 
 import { Car } from '@/types';
 import Image from 'next/image';
+import { Fuel, Gauge, Settings2, ShieldCheck } from 'lucide-react';
+import { Tilt } from '@/components/ui/Tilt';
 
 interface CarCardProps {
   car: Car;
@@ -9,50 +11,55 @@ interface CarCardProps {
 
 export function CarCard({ car }: CarCardProps) {
   return (
-    <div className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow">
-      {/* Image Container */}
-      <div className="relative h-48 bg-gray-200">
-        {car.images && car.images.length > 0 ? (
-          <Image
-            src={car.images[0]}
-            alt={car.title}
-            fill
-            className="object-cover"
-          />
-        ) : (
-          <div className="w-full h-full flex items-center justify-center text-gray-400">
-            No image
-          </div>
-        )}
-      </div>
-
-      {/* Content */}
-      <div className="p-4">
-        <h3 className="text-lg font-semibold text-gray-900 mb-2">
-          {car.year} {car.make} {car.model}
-        </h3>
-        <p className="text-gray-600 text-sm mb-3 line-clamp-2">
-          {car.description}
-        </p>
-
-        {/* Specs */}
-        <div className="grid grid-cols-2 gap-2 text-sm text-gray-600 mb-4">
-          <div>Mileage: {car.mileage?.toLocaleString()} km</div>
-          <div>Fuel: {car.fuelType}</div>
-          <div>Transmission: {car.transmission}</div>
-          <div>Condition: {car.condition}</div>
-        </div>
-
-        {/* Price */}
-        <div className="flex items-center justify-between pt-4 border-t">
-          <span className="text-2xl font-bold text-blue-600">
+    <Tilt max={4} className="h-full">
+      <div className="group slab slab-hover overflow-hidden flex flex-col h-full">
+        <div className="relative h-48 bg-slate-200 overflow-hidden">
+          {car.images && car.images.length > 0 ? (
+            <Image
+              src={car.images[0]}
+              alt={car.title || `${car.make} ${car.model}`}
+              fill
+              className="object-cover group-hover:scale-105 transition-transform duration-700"
+            />
+          ) : (
+            <div className="w-full h-full flex items-center justify-center text-slate-400 text-sm">No image</div>
+          )}
+          <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
+          {car.condition && (
+            <span className="absolute left-3 top-3 chip-3d capitalize" style={{ color: '#047857' }}>
+              <ShieldCheck className="w-3.5 h-3.5" /> {car.condition}
+            </span>
+          )}
+          {/* price floats above the image edge */}
+          <span className="absolute -bottom-0 right-3 translate-y-0 chip-3d !text-base !px-3 !py-1.5 font-display tabular" style={{ color: '#14305c' }}>
             Rs. {car.price.toLocaleString()}
           </span>
-          <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
-            View Details
-          </button>
+        </div>
+
+        <div className="p-4 flex-1 flex flex-col gap-3">
+          <h3 className="font-extrabold text-slate-900 text-lg tracking-tight">
+            {car.year} {car.make} {car.model}
+          </h3>
+          <p className="text-slate-500 text-sm line-clamp-2">{car.description}</p>
+
+          <div className="well grid grid-cols-3 gap-2 p-3 text-xs font-semibold text-slate-600 mt-auto">
+            <div className="flex flex-col items-center gap-1 text-center">
+              <Gauge className="w-4 h-4 text-slate-400" />
+              <span className="tabular">{car.mileage?.toLocaleString()} km</span>
+            </div>
+            <div className="flex flex-col items-center gap-1 text-center capitalize">
+              <Fuel className="w-4 h-4 text-slate-400" />
+              <span>{car.fuelType}</span>
+            </div>
+            <div className="flex flex-col items-center gap-1 text-center capitalize">
+              <Settings2 className="w-4 h-4 text-slate-400" />
+              <span>{car.transmission}</span>
+            </div>
+          </div>
+
+          <button className="btn-3d w-full">View Details</button>
         </div>
       </div>
-    </div>
+    </Tilt>
   );
 }

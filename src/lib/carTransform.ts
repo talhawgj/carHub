@@ -43,6 +43,7 @@ export function normalizeCarFromDb(car: DbCar): Car {
     year: car.year ?? new Date().getFullYear(),
     make: car.make || '',
     model: car.model || '',
+    city: (car as any).city || 'Lahore',
     category: (car.category as Car['category']) ?? 'sedan',
     condition: (car.condition as Car['condition']) ?? 'used',
     fuelType: (car.fuelType ?? car.fuel_type ?? 'gasoline') as Car['fuelType'],
@@ -64,7 +65,16 @@ export function normalizeCarsFromDb(cars: DbCar[] | null | undefined): Car[] {
 }
 
 export function toCarDbPayload(car: Partial<Car>): CarDbPayload {
-  const { fuelType, specs, ...rest } = car;
+  // Never let clients set ownership/identity/timestamps.
+  const {
+    fuelType,
+    specs,
+    id: _id,
+    seller_id: _sellerId,
+    created_at: _createdAt,
+    updated_at: _updatedAt,
+    ...rest
+  } = car as Partial<Car> & Record<string, unknown>;
 
   const payload: CarDbPayload = {
     ...rest,

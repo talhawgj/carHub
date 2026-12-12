@@ -1,14 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { normalizeCarsFromDb, normalizeCarFromDb, parseAndValidateCarPrice, toCarDbPayload } from '@/lib/carTransform';
-import { supabaseServer } from '@/lib/supabase';
+import { createServerSupabaseClient } from '@/lib/supabaseServer';
+import { requireAuthenticatedUser } from '@/lib/server-auth';
 import type { Database } from '@/types/supabase';
 
 export async function GET(request: NextRequest) {
   try {
-    const supabase = supabaseServer();
+    const supabase = await createServerSupabaseClient();
     const searchParams = request.nextUrl.searchParams;
-    const limit = parseInt(searchParams.get('limit') || '20');
-    const offset = parseInt(searchParams.get('offset') || '0');
+    const limit = Math.min(Math.max(parseInt(searchParams.get('limit') || '20', 10) || 20, 1), 50);
+    const offset = Math.min(Math.max(parseInt(searchParams.get('offset') || '0', 10) || 0, 0), 10000);
 
     const { data, error } = await supabase
       .from('cars')
@@ -32,11 +33,12 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    const supabase = supabaseServer();
+    const user = await requireAuthenticatedUser();
+    const supabase = await createServerSupabaseClient();
     const body = await request.json();
 
     // Validate required fields
-    if (!body.title || body.price === undefined || body.price === null || !body.seller_id) {
+    if (!body.title || body.price === undefined || body.price === null) {
       return NextResponse.json(
         { error: 'Missing required fields' },
         { status: 400 }
@@ -45,7 +47,10 @@ export async function POST(request: NextRequest) {
 
     body.price = parseAndValidateCarPrice(body.price);
 
-    const dbPayload = toCarDbPayload(body) as Database['public']['Tables']['cars']['Insert'];
+    const dbPayload = {
+      ...toCarDbPayload(body),
+      seller_id: user.id,
+    } as Database['public']['Tables']['cars']['Insert'];
 
     const { data, error } = await supabase
       .from('cars')

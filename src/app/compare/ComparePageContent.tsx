@@ -63,6 +63,7 @@ export function ComparePageContent() {
             fuelType: l.fuel_type,
             transmission: l.transmission,
             category: l.category,
+            city: l.city || 'Lahore',
             color: l.color,
             specs: typeof l.specs === 'string' ? JSON.parse(l.specs) : (l.specs || {})
           };
@@ -99,9 +100,9 @@ export function ComparePageContent() {
   };
 
   return (
-    <div style={{ minHeight: '100vh', background: '#f5f7fa', paddingBottom: 64 }}>
+    <div style={{ minHeight: '100vh', paddingBottom: 64 }}>
       {/* Header */}
-      <div style={{ background: '#1b3a6b', color: '#fff', padding: '28px 0' }}>
+      <div className="page-banner" style={{ padding: '28px 0' }}>
         <div className="container">
           <Link href="/auctions" style={{ color: 'rgba(255,255,255,.7)', fontSize: '.85rem', display: 'inline-block', marginBottom: 12 }}>
             ← Back to Auctions
@@ -115,7 +116,7 @@ export function ComparePageContent() {
 
       <div className="container" style={{ paddingTop: 32 }}>
         {/* Car Selection */}
-        <div style={{ background: '#fff', borderRadius: 16, padding: '24px', boxShadow: '0 2px 8px rgba(0,0,0,.06)', marginBottom: 32 }}>
+        <div className="slab" style={{ padding: '24px', marginBottom: 32 }}>
           <h2 style={{ fontWeight: 700, fontSize: '1.1rem', color: '#111827', marginBottom: 16 }}>
             Add Cars to Compare ({selectedCars.length}/3)
           </h2>
@@ -154,7 +155,7 @@ export function ComparePageContent() {
 
         {/* Comparison Table */}
         {cars.length > 0 ? (
-          <div style={{ background: '#fff', borderRadius: 16, boxShadow: '0 2px 8px rgba(0,0,0,.06)', overflow: 'hidden' }}>
+          <div className="slab" style={{ overflow: 'hidden' }}>
             <div style={{ overflowX: 'auto' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 600 }}>
                 <tbody>
@@ -217,7 +218,7 @@ export function ComparePageContent() {
             </div>
           </div>
         ) : (
-          <div style={{ background: '#fff', borderRadius: 16, padding: '60px 20px', textAlign: 'center', boxShadow: '0 2px 8px rgba(0,0,0,.06)' }}>
+          <div className="slab" style={{ padding: '60px 20px', textAlign: 'center' }}>
             <div style={{ fontSize: '3rem', marginBottom: 16 }}>⚖️</div>
             <h2 style={{ fontWeight: 700, fontSize: '1.25rem', color: '#111827', marginBottom: 8 }}>No Cars Selected</h2>
             <p style={{ color: '#6b7280' }}>Select cars from the list above to compare them side by side.</p>

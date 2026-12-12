@@ -1,47 +1,98 @@
 'use server';
 
-import { createClient } from '@supabase/supabase-js';
 import { revalidatePath } from 'next/cache';
+import { createAdminSupabaseClient } from '@/lib/supabaseServer';
+import { getErrorMessage, requireAuthenticatedUser } from '@/lib/server-auth';
+import { requireOwnedInspectableListing } from '@/lib/inspection-rules';
 
 export async function bookInspection(listingId: string, scheduledDate: string, timeSlot: string) {
   try {
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
-    const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ''; 
-    const supabase = createClient(supabaseUrl, supabaseKey);
+    const user = await requireAuthenticatedUser();
 
-    // Combine date and time slot for scheduled_at
-    const [time, period] = timeSlot.split(' ');
-    const [hours, minutes] = time.split(':');
-    let h = parseInt(hours);
-    if (period === 'PM' && h < 12) h += 12;
-    if (period === 'AM' && h === 12) h = 0;
-    
+    await requireOwnedInspectableListing(listingId, user.id);
+
+    const adminSupabase = createAdminSupabaseClient();
+
+    // A completed inspection-fee payment by this seller is required, and each
+    // payment can only back one booking.
+    const { data: payments } = await adminSupabase
+      .from('payments')
+      .select('id')
+      .eq('user_id', user.id)
+      .eq('listing_id', listingId)
+      .eq('type', 'inspection_fee')
+      .eq('status', 'completed')
+      .limit(1);
+    if (!payments?.length) {
+      return { success: false, message: 'Inspection fee payment is required' };
+    }
+    const { count: openCount } = await adminSupabase
+      .from('inspections')
+      .select('id', { count: 'exact', head: true })
+      .eq('listing_id', listingId)
+      .in('status', ['pending', 'scheduled', 'in_progress']);
+    if (openCount && openCount > 0) {
+      return { success: false, message: 'An inspection is already booked for this listing' };
+    }
+
+    // Parse date & time slot
     const scheduledAt = new Date(scheduledDate);
-    scheduledAt.setHours(h, parseInt(minutes), 0, 0);
+    if (Number.isNaN(scheduledAt.getTime())) {
+      return { success: false, message: 'A valid inspection date is required' };
+    }
+    if (timeSlot) {
+      const parts = timeSlot.split(' ');
+      const timeParts = parts[0]?.split(':') || ['10', '00'];
+      let hours = parseInt(timeParts[0] || '10', 10);
+      const minutes = parseInt(timeParts[1] || '0', 10);
+      const period = parts[1] || 'AM';
+
+      if (period === 'PM' && hours < 12) hours += 12;
+      if (period === 'AM' && hours === 12) hours = 0;
+
+      scheduledAt.setHours(hours, minutes, 0, 0);
+    }
 
     // Insert inspection record
-    const { error: inspectionError } = await supabase
+    const { data: inspection, error: inspectionError } = await adminSupabase
       .from('inspections')
       .insert({
         listing_id: listingId,
         scheduled_at: scheduledAt.toISOString(),
         status: 'scheduled',
-      });
+        total_checkpoints: 200,
+      })
+      .select('id')
+      .single();
 
-    if (inspectionError) throw new Error(inspectionError.message);
+    if (inspectionError) {
+      console.error('Inspection booking error:', inspectionError);
+      return { success: false, message: inspectionError.message };
+    }
 
-    // Update listing status to 'pending_inspection'
-    const { error: listingError } = await supabase
+    // Update listing status
+    await adminSupabase
       .from('listings')
       .update({ status: 'pending_inspection' })
-      .eq('id', listingId);
+      .eq('id', listingId)
+      .eq('seller_id', user.id);
 
-    if (listingError) throw new Error(listingError.message);
+    // Create confirmation notification if user is logged in
+    if (user?.id) {
+      await adminSupabase.from('notifications').insert({
+        user_id: user.id,
+        title: 'Inspection Scheduled',
+        body: `Your Autofy 200-point inspection has been scheduled for ${scheduledAt.toLocaleDateString()} at ${timeSlot}.`,
+        type: 'inspection_scheduled',
+      });
+    }
 
     revalidatePath('/dashboard');
-    return { success: true };
-  } catch (error: any) {
-    console.error('Book inspection error:', error);
-    return { success: false, message: error.message || 'Failed to book inspection' };
+    revalidatePath('/admin/inspections');
+
+    return { success: true, inspectionId: inspection.id };
+  } catch (error: unknown) {
+    console.error('Book inspection exception:', error);
+    return { success: false, message: getErrorMessage(error, 'Failed to book inspection') };
   }
 }

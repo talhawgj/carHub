@@ -2,7 +2,9 @@
 
 ## Overview
 
-This is a full-stack Next.js application for managing car listings with Supabase as the backend database and storage solution.
+This is a full-stack Next.js 16 application for a unified car marketplace. Supabase is the system of record for profiles, listings, inspections, auctions, bids, payments, notifications, and storage.
+
+The canonical schema is [`supabase/migrations/001_unified_schema.sql`](./supabase/migrations/001_unified_schema.sql). The legacy `cars` table and older standalone SQL files are compatibility artifacts and must not be used for new workflows.
 
 ## Project Structure
 
@@ -36,10 +38,12 @@ src/
 - Custom hooks for data fetching (`src/hooks/`)
 - Server components for improved performance
 
-### 2. **Backend (API Routes)**
+### 2. **Backend (API Routes and Server Actions)**
 - Next.js API routes in `src/app/api/`
-- Handles business logic and Supabase operations
-- Server-side authentication and validation
+- Handles transport concerns and delegates mutations to authenticated server actions
+- Derives identity from the Supabase SSR cookie session; client-supplied user IDs are never trusted
+- Validates input with Zod before calling the database
+- Uses the service-role client only in server-only modules and only after authorization
 
 ### 3. **Database (Supabase PostgreSQL)**
 ```sql
@@ -176,27 +180,28 @@ SUPABASE_SERVICE_ROLE_KEY=<service-role-key>
 NEXT_PUBLIC_STORAGE_BUCKET=car-images
 ```
 
-## Security Considerations
+## Security and integrity boundaries
 
 1. **Row Level Security (RLS)**
-   - Enable on all tables in Supabase
+   - The unified migration enables RLS on every user-owned table
    - Sellers can only modify their own listings
-   - Users can only see public data
+   - Payments, notifications, wishlists, and inquiries are scoped to their owners/roles
+   - Atomic RPCs are restricted to authenticated users and enforce identity with `auth.uid()`
 
 2. **Service Role Key**
    - Keep in `.env.local` (server-side only)
    - Never expose to client
    - Used in API routes for privileged operations
 
-3. **Authentication**
-   - Use Supabase Auth for user management
-   - Verify user identity before creating/updating listings
-   - Implement permission checks in API routes
+3. **Authentication and authorization**
+   - Supabase Auth creates a `profiles` row through `on_auth_user_created`
+   - Admin/inspector operations require the persisted profile role
+   - Browser metadata and email naming conventions are not authorization signals
 
 4. **File Upload Security**
    - Validate file types (whitelist jpg, png, webp)
    - Limit file size
-   - Store in organized paths by carId
+   - Store under generated UUID paths rather than user-provided filenames
    - Set cache control headers
 
 ## API Endpoints
@@ -242,11 +247,11 @@ NEXT_PUBLIC_STORAGE_BUCKET=car-images
 
 ## Deployment
 
-1. Deploy to Vercel/Netlify
-2. Set environment variables in production
-3. Enable Row Level Security in Supabase
-4. Configure CORS if needed
-5. Set up backup strategy in Supabase
+1. Apply the unified migration to a controlled Supabase project
+2. Configure Auth providers, storage bucket policies, and production environment variables
+3. Deploy to Vercel/Netlify with `npm run build` as the build command
+4. Schedule `close_expired_auctions()` through a trusted server-side scheduler
+5. Configure backups, monitoring, rate limits, and production payment/email providers
 
 ---
 

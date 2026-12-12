@@ -99,9 +99,9 @@ export default function CarDetailPage() {
   const currentImage = images[currentImageIndex] || '';
 
   return (
-    <div style={{ minHeight: '100vh', background: '#f5f7fa' }}>
+    <div style={{ minHeight: '100vh' }}>
       {/* Breadcrumb */}
-      <div style={{ background: '#1b3a6b', padding: '12px 0' }}>
+      <div className="page-banner" style={{ padding: '12px 0' }}>
         <div className="container" style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '.82rem', color: 'rgba(255,255,255,.7)' }}>
           <Link href="/" style={{ color: 'rgba(255,255,255,.7)' }}>Home</Link>
           <span>›</span>
@@ -117,7 +117,7 @@ export default function CarDetailPage() {
           {/* LEFT — Gallery + Details */}
           <div style={{ minWidth: 0 }}>
             {/* Main image */}
-            <div style={{ background: '#fff', borderRadius: 16, overflow: 'hidden', boxShadow: '0 2px 12px rgba(0,0,0,.08)', marginBottom: 8 }}>
+            <div className="slab" style={{ overflow: 'hidden', marginBottom: 8 }}>
               <div style={{ position: 'relative', aspectRatio: '16/9', background: '#e5e7eb', overflow: 'hidden' }}>
                 {currentImage ? (
                   <img src={currentImage} alt={`${car.year} ${car.make} ${car.model}`}
@@ -154,7 +154,7 @@ export default function CarDetailPage() {
             </div>
 
             {/* Key Specs Grid */}
-            <div style={{ background: '#fff', borderRadius: 16, padding: '20px', boxShadow: '0 2px 12px rgba(0,0,0,.06)', marginBottom: 20 }}>
+            <div className="slab" style={{ padding: '20px', marginBottom: 20 }}>
               <h2 style={{ fontWeight: 700, fontSize: '1.05rem', color: '#111827', marginBottom: 14 }}>Key Specifications</h2>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(100px, 1fr))', gap: 10 }}>
                 <SpecItem icon="📅" label="Year" value={String(car.year)} />
@@ -169,14 +169,14 @@ export default function CarDetailPage() {
             </div>
 
             {/* Description */}
-            <div style={{ background: '#fff', borderRadius: 16, padding: '20px', boxShadow: '0 2px 12px rgba(0,0,0,.06)', marginBottom: 20 }}>
+            <div className="slab" style={{ padding: '20px', marginBottom: 20 }}>
               <h2 style={{ fontWeight: 700, fontSize: '1.05rem', color: '#111827', marginBottom: 12 }}>About This Vehicle</h2>
               <p style={{ color: '#4b5563', lineHeight: 1.8, fontSize: '.9rem' }}>{car.description}</p>
             </div>
 
             {/* Additional Specs */}
             {car.specs && Object.keys(car.specs).length > 0 && (
-              <div style={{ background: '#fff', borderRadius: 16, padding: '20px', boxShadow: '0 2px 12px rgba(0,0,0,.06)', marginBottom: 20 }}>
+              <div className="slab" style={{ padding: '20px', marginBottom: 20 }}>
                 <h2 style={{ fontWeight: 700, fontSize: '1.05rem', color: '#111827', marginBottom: 14 }}>Technical Specifications</h2>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 0, border: '1px solid #f3f4f6', borderRadius: 10, overflow: 'hidden' }}>
                   {[
@@ -200,7 +200,7 @@ export default function CarDetailPage() {
 
             {/* Similar Cars */}
             {similarCars.length > 0 && (
-              <div style={{ background: '#fff', borderRadius: 16, padding: '20px', boxShadow: '0 2px 12px rgba(0,0,0,.06)' }}>
+              <div className="slab" style={{ padding: '20px' }}>
                 <h2 style={{ fontWeight: 700, fontSize: '1.05rem', color: '#111827', marginBottom: 14 }}>Similar {car.make} Vehicles</h2>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 14 }}>
                   {similarCars.map(sc => (
@@ -223,7 +223,7 @@ export default function CarDetailPage() {
 
           {/* RIGHT — Sticky Sidebar */}
           <div>
-            <div style={{ background: '#fff', borderRadius: 16, padding: 24, boxShadow: '0 2px 12px rgba(0,0,0,.08)', position: 'sticky', top: 80 }}>
+            <div className="slab" style={{ padding: 24, position: 'sticky', top: 80 }}>
               {/* Title + Price */}
               <h1 style={{ fontWeight: 800, fontSize: '1.25rem', color: '#111827', marginBottom: 6 }}>
                 {car.year} {car.make} {car.model}
@@ -292,7 +292,7 @@ export default function CarDetailPage() {
       {/* Contact Modal */}
       {showContactForm && (
         <div style={{ position: 'fixed', inset: 0, zIndex: 200, background: 'rgba(0,0,0,.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem' }}>
-          <div style={{ background: '#fff', borderRadius: 20, width: '100%', maxWidth: 460, overflow: 'hidden', boxShadow: '0 20px 60px rgba(0,0,0,.25)' }}>
+          <div className="slab" style={{ width: '100%', maxWidth: 460, overflow: 'hidden' }}>
             <div style={{ background: 'linear-gradient(135deg, #1b3a6b, #2a5298)', padding: '20px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div>
                 <h3 style={{ color: '#fff', fontWeight: 700, fontSize: '1.1rem' }}>Contact Seller</h3>

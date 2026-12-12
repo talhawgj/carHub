@@ -3,72 +3,74 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { AuthShell } from '@/components/ui/AuthShell';
 import { useAuth } from '@/lib/authContext';
+import { Car, Mail, Lock, User, Phone, CheckCircle2, ArrowRight } from 'lucide-react';
 
 export default function SignupPage() {
-  const [phone, setPhone] = useState('');
+  const [tab, setTab] = useState<'email' | 'phone'>('email');
+
+  // Email form states
   const [fullName, setFullName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [role, setRole] = useState<'buyer' | 'seller'>('buyer');
+
+  // Phone states
+  const [phone, setPhone] = useState('');
   const [cnic, setCnic] = useState('');
-  
   const [otp, setOtp] = useState('');
-  const [step, setStep] = useState<'details' | 'otp'>('details');
-  
+  const [otpSent, setOtpSent] = useState(false);
+
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
-  const [mounted, setMounted] = useState(false);
-  
-  const { user, signUp, verifyPhoneOtp } = useAuth();
+
+  const { user, signUpWithEmail, signUp, verifyPhoneOtp } = useAuth();
   const router = useRouter();
 
   useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  // Redirect if already logged in
-  useEffect(() => {
-    if (mounted && user) {
-      router.push('/');
+    if (user) {
+      router.push('/dashboard');
     }
-  }, [user, router, mounted]);
+  }, [user, router]);
 
-  const handleSendOtp = async (e: React.FormEvent) => {
+  const handleEmailSignup = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
-    
-    // Basic CNIC validation (13 digits)
-    const cleanCnic = cnic.replace(/\D/g, '');
-    if (cleanCnic.length !== 13) {
-      setError('Please enter a valid 13-digit CNIC number.');
-      return;
-    }
-
     setLoading(true);
+
     try {
-      await signUp(phone, fullName, cleanCnic);
-      setStep('otp');
+      await signUpWithEmail(email, password, fullName, role);
+      setSuccess(true);
+      setTimeout(() => {
+        router.push('/dashboard');
+      }, 1500);
     } catch (err: any) {
-      setError(err.message || 'Failed to send OTP. This phone number might already be registered.');
+      setError(err.message || 'Account registration failed');
     } finally {
       setLoading(false);
     }
   };
 
-  const handleVerifyOtp = async (e: React.FormEvent) => {
+  const handlePhoneSignup = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
     setLoading(true);
 
     try {
-      await verifyPhoneOtp(phone, otp);
-      setSuccess(true);
-      
-      // Redirect after a short delay
-      setTimeout(() => {
-        router.push('/dashboard');
-      }, 2000);
+      if (!otpSent) {
+        await signUp(phone, fullName, cnic.replace(/\D/g, ''));
+        setOtpSent(true);
+      } else {
+        await verifyPhoneOtp(phone, otp);
+        setSuccess(true);
+        setTimeout(() => {
+          router.push('/dashboard');
+        }, 1500);
+      }
     } catch (err: any) {
-      setError(err.message || 'Invalid OTP code. Please try again.');
+      setError(err.message || 'Phone verification failed');
     } finally {
       setLoading(false);
     }
@@ -76,154 +78,229 @@ export default function SignupPage() {
 
   if (success) {
     return (
-      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#f5f7fa', padding: '2rem 1rem' }}>
-        <div style={{ background: '#fff', width: '100%', maxWidth: 420, borderRadius: 16, boxShadow: '0 4px 20px rgba(0,0,0,.08)', padding: '40px 24px', textAlign: 'center' }}>
-          <div style={{ fontSize: '4rem', marginBottom: 16 }}>✅</div>
-          <h2 style={{ fontSize: '1.5rem', fontWeight: 800, color: '#111827', marginBottom: 8 }}>Account Verified!</h2>
-          <p style={{ color: '#4b5563', fontSize: '.95rem' }}>Your phone number has been verified. Redirecting to your dashboard...</p>
+      <div className="min-h-screen flex items-center justify-center bg-slate-50 px-4 py-12">
+        <div className="w-full max-w-md bg-white rounded-3xl p-8 border border-slate-200 text-center shadow-xl space-y-4">
+          <div className="w-14 h-14 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
+            <CheckCircle2 className="w-8 h-8 stroke-[2.5]" />
+          </div>
+          <h2 className="text-xl font-black text-slate-900">Account Created Successfully!</h2>
+          <p className="text-xs text-slate-500">Redirecting to your dashboard...</p>
         </div>
-      </div>
-    );
-  }
-
-  if (!mounted) {
-    return (
-      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#f5f7fa' }}>
-        <div className="spinner" />
       </div>
     );
   }
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#f5f7fa', padding: '2rem 1rem' }}>
-      <div style={{ background: '#fff', width: '100%', maxWidth: 420, borderRadius: 16, boxShadow: '0 4px 20px rgba(0,0,0,.08)', overflow: 'hidden' }}>
-        {/* Header */}
-        <div style={{ background: '#1b3a6b', padding: '24px', textAlign: 'center' }}>
-          <Link href="/" style={{ display: 'inline-flex', alignItems: 'center', gap: 10, textDecoration: 'none' }}>
-            <div style={{ width: 32, height: 32, background: '#e8612c', borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <svg width="18" height="12" viewBox="0 0 22 16" fill="none">
-                <path d="M3 10L5.5 4H16.5L19 10" stroke="#fff" strokeWidth="1.8" strokeLinecap="round"/>
-                <rect x="1" y="10" width="20" height="4" rx="2" fill="#fff"/>
-                <circle cx="5" cy="14" r="1.5" fill="#e8612c"/>
-                <circle cx="17" cy="14" r="1.5" fill="#e8612c"/>
-              </svg>
-            </div>
-            <span style={{ color: '#fff', fontWeight: 800, fontSize: '1.25rem' }}>CarMandi</span>
-          </Link>
-          <p style={{ color: 'rgba(255,255,255,.8)', fontSize: '.85rem', marginTop: 8 }}>Join Pakistan's first online car auction</p>
-        </div>
+    <AuthShell>
+          
+          {/* Header */}
+          <div className="text-center space-y-2">
+            <Link href="/" className="inline-flex items-center gap-2">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#e8612c] to-amber-500 flex items-center justify-center text-white shadow-md">
+                <Car className="w-6 h-6 stroke-[2.2]" />
+              </div>
+              <span className="text-2xl font-black text-slate-900 tracking-tight">CarMandi</span>
+            </Link>
+            <h1 className="text-xl font-black text-slate-900">Create Account</h1>
+            <p className="text-xs text-slate-500">
+              Join Pakistan&apos;s verified car bidding & marketplace community
+            </p>
+          </div>
 
-        {/* Form */}
-        <div style={{ padding: '32px 24px' }}>
+          {/* Method Tabs */}
+          <div className="flex well p-1">
+            <button
+              type="button"
+              onClick={() => { setTab('email'); setError(''); }}
+              className={`flex-1 py-2 rounded-lg text-xs font-bold transition ${
+                tab === 'email' ? 'bg-white text-slate-900 shadow-[0_2px_0_#cdd7e8]' : 'text-slate-500 hover:text-slate-900'
+              }`}
+            >
+              Email & Password
+            </button>
+            <button
+              type="button"
+              onClick={() => { setTab('phone'); setError(''); }}
+              className={`flex-1 py-2 rounded-lg text-xs font-bold transition ${
+                tab === 'phone' ? 'bg-white text-slate-900 shadow-[0_2px_0_#cdd7e8]' : 'text-slate-500 hover:text-slate-900'
+              }`}
+            >
+              Phone SMS OTP
+            </button>
+          </div>
+
           {error && (
-            <div style={{ background: '#fef2f2', border: '1px solid #fecaca', color: '#dc2626', padding: '12px 16px', borderRadius: 8, fontSize: '.85rem', fontWeight: 600, marginBottom: 20 }}>
+            <div className="p-3.5 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 text-xs font-bold">
               {error}
             </div>
           )}
 
-          {step === 'details' ? (
-            <form onSubmit={handleSendOtp} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          {tab === 'email' ? (
+            <form onSubmit={handleEmailSignup} className="space-y-4">
               <div>
-                <label style={{ display: 'block', fontSize: '.85rem', fontWeight: 600, color: '#374151', marginBottom: 6 }}>Full Name</label>
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">Full Name</label>
+                <div className="relative">
+                  <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                  <input
+                    type="text"
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                    required
+                    placeholder="Muhammad Ali"
+                    className="form-input !pl-10 font-bold"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">Email Address</label>
+                <div className="relative">
+                  <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                  <input
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    required
+                    placeholder="ali@example.com"
+                    className="form-input !pl-10 font-bold"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">Password</label>
+                <div className="relative">
+                  <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                  <input
+                    type="password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
+                    minLength={6}
+                    placeholder="At least 6 characters"
+                    className="form-input !pl-10 font-bold"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">I primarily want to:</label>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setRole('buyer')}
+                    className={`py-2 rounded-xl text-xs font-bold border transition ${
+                      role === 'buyer'
+                        ? 'border-orange-500 bg-orange-50/50 text-orange-600'
+                        : 'border-slate-200 text-slate-600'
+                    }`}
+                  >
+                    Buy & Bid on Cars
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setRole('seller')}
+                    className={`py-2 rounded-xl text-xs font-bold border transition ${
+                      role === 'seller'
+                        ? 'border-orange-500 bg-orange-50/50 text-orange-600'
+                        : 'border-slate-200 text-slate-600'
+                    }`}
+                  >
+                    Sell My Vehicle
+                  </button>
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="btn-3d btn-3d-orange w-full"
+              >
+                {loading ? (
+                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                ) : (
+                  <>
+                    <span>Create Free Account</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </>
+                )}
+              </button>
+            </form>
+          ) : (
+            <form onSubmit={handlePhoneSignup} className="space-y-4">
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">Full Name</label>
                 <input
                   type="text"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   required
-                  className="form-input"
-                  placeholder="e.g., Ali Khan"
+                  placeholder="Muhammad Ali"
+                  className="form-input font-bold"
                 />
               </div>
 
-              <div>
-                <label style={{ display: 'block', fontSize: '.85rem', fontWeight: 600, color: '#374151', marginBottom: 6 }}>CNIC Number</label>
-                <input
-                  type="text"
-                  value={cnic}
-                  onChange={(e) => {
-                    // Simple formatting for CNIC: 00000-0000000-0
-                    const val = e.target.value.replace(/\D/g, '');
-                    let formatted = val;
-                    if (val.length > 5 && val.length <= 12) {
-                      formatted = `${val.slice(0, 5)}-${val.slice(5)}`;
-                    } else if (val.length > 12) {
-                      formatted = `${val.slice(0, 5)}-${val.slice(5, 12)}-${val.slice(12, 13)}`;
-                    }
-                    setCnic(formatted);
-                  }}
-                  required
-                  maxLength={15}
-                  className="form-input"
-                  placeholder="00000-0000000-0"
-                />
-                <p style={{ fontSize: '.75rem', color: '#6b7280', marginTop: 6 }}>Required for identity verification</p>
-              </div>
+              {!otpSent ? (
+                <>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1.5">CNIC (13 digits)</label>
+                    <input
+                      type="text"
+                      value={cnic}
+                      onChange={(e) => setCnic(e.target.value)}
+                      placeholder="35201-1234567-1"
+                      className="form-input font-bold"
+                    />
+                  </div>
 
-              <div>
-                <label style={{ display: 'block', fontSize: '.85rem', fontWeight: 600, color: '#374151', marginBottom: 6 }}>Phone Number</label>
-                <input
-                  type="tel"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  required
-                  className="form-input"
-                  placeholder="+92 300 1234567"
-                />
-                <p style={{ fontSize: '.75rem', color: '#6b7280', marginTop: 6 }}>You will receive an OTP via SMS/WhatsApp</p>
-              </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1.5">Phone Number</label>
+                    <input
+                      type="tel"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      required
+                      placeholder="+92 300 1234567"
+                      className="form-input font-bold"
+                    />
+                  </div>
+                </>
+              ) : (
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1.5">6-Digit Code</label>
+                  <input
+                    type="text"
+                    value={otp}
+                    onChange={(e) => setOtp(e.target.value)}
+                    required
+                    maxLength={6}
+                    placeholder="123456"
+                    className="form-input !text-center !text-lg !tracking-widest font-bold"
+                  />
+                </div>
+              )}
 
               <button
                 type="submit"
                 disabled={loading}
-                className="btn-primary"
-                style={{ width: '100%', marginTop: 8, padding: 12, background: '#1b3a6b', opacity: loading ? 0.7 : 1 }}
+                className="btn-3d btn-3d-orange w-full"
               >
-                {loading ? 'Sending OTP...' : 'Continue & Verify'}
-              </button>
-            </form>
-          ) : (
-            <form onSubmit={handleVerifyOtp} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-              <div style={{ textAlign: 'center', marginBottom: 8 }}>
-                <p style={{ fontSize: '.9rem', color: '#4b5563' }}>Enter the 6-digit code sent to</p>
-                <p style={{ fontSize: '1rem', fontWeight: 700, color: '#111827' }}>{phone}</p>
-                <button type="button" onClick={() => setStep('details')} style={{ color: '#e8612c', fontSize: '.85rem', fontWeight: 600, marginTop: 4, textDecoration: 'underline' }}>
-                  Edit details
-                </button>
-              </div>
-
-              <div>
-                <label style={{ display: 'block', fontSize: '.85rem', fontWeight: 600, color: '#374151', marginBottom: 6 }}>OTP Code</label>
-                <input
-                  type="text"
-                  value={otp}
-                  onChange={(e) => setOtp(e.target.value)}
-                  required
-                  maxLength={6}
-                  className="form-input"
-                  placeholder="123456"
-                  style={{ textAlign: 'center', letterSpacing: '0.25em', fontSize: '1.2rem', fontWeight: 700 }}
-                />
-              </div>
-
-              <button
-                type="submit"
-                disabled={loading}
-                className="btn-primary"
-                style={{ width: '100%', marginTop: 8, padding: 12, background: '#1b3a6b', opacity: loading ? 0.7 : 1 }}
-              >
-                {loading ? 'Verifying...' : 'Verify & Create Account'}
+                {loading ? (
+                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                ) : (
+                  <span>{!otpSent ? 'Send Verification Code' : 'Verify & Complete'}</span>
+                )}
               </button>
             </form>
           )}
 
-          <p style={{ textAlign: 'center', marginTop: 24, fontSize: '.9rem', color: '#4b5563' }}>
+          <div className="text-center pt-2 border-t border-slate-100 text-xs text-slate-500">
             Already have an account?{' '}
-            <Link href="/login" style={{ color: '#e8612c', fontWeight: 600, textDecoration: 'none' }}>
-              Sign in here
+            <Link href="/login" className="font-bold text-orange-600 hover:underline">
+              Sign In
             </Link>
-          </p>
-        </div>
-      </div>
-    </div>
+          </div>
+
+    </AuthShell>
   );
 }

@@ -1,7 +1,10 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { Heart } from 'lucide-react';
 import Link from 'next/link';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { CardSkeleton } from '@/components/ui/Skeleton';
 import { normalizeCarsFromDb } from '@/lib/carTransform';
 import { getSupabaseClient } from '@/lib/supabase';
 import type { Car } from '@/types';
@@ -101,9 +104,9 @@ export default function WishlistPage() {
   };
 
   return (
-    <div style={{ minHeight: '100vh', background: '#f5f7fa', paddingBottom: 48 }}>
+    <div style={{ minHeight: '100vh', paddingBottom: 48 }}>
       {/* Header */}
-      <div style={{ background: '#1b3a6b', color: '#fff', padding: '28px 0' }}>
+      <div className="page-banner" style={{ padding: '28px 0' }}>
         <div className="container">
           <Link href="/cars" style={{ color: 'rgba(255,255,255,.7)', fontSize: '.85rem', display: 'inline-block', marginBottom: 12 }}>
             ← Back to Cars
@@ -117,8 +120,8 @@ export default function WishlistPage() {
 
       <div className="container" style={{ paddingTop: 32 }}>
         {loading ? (
-          <div style={{ textAlign: 'center', padding: '60px 0' }}>
-            <div className="spinner" style={{ margin: '0 auto' }} />
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: 20 }} role="status" aria-label="Loading">
+            {[0, 1, 2, 3].map((n) => <CardSkeleton key={n} />)}
           </div>
         ) : wishlistCars.length > 0 ? (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: 20 }}>
@@ -127,14 +130,12 @@ export default function WishlistPage() {
             ))}
           </div>
         ) : (
-          <div style={{ background: '#fff', borderRadius: 14, padding: '48px 24px', textAlign: 'center', boxShadow: '0 2px 8px rgba(0,0,0,.06)', maxWidth: 500, margin: '0 auto' }}>
-            <div style={{ fontSize: '3.5rem', marginBottom: 16 }}>❤️</div>
-            <h2 style={{ fontWeight: 700, fontSize: '1.25rem', color: '#111827', marginBottom: 8 }}>No Saved Vehicles</h2>
-            <p style={{ color: '#6b7280', fontSize: '.9rem', marginBottom: 24 }}>You haven't added any vehicles to your wishlist yet.</p>
-            <Link href="/cars" className="btn-orange">
-              Browse Vehicles
-            </Link>
-          </div>
+          <EmptyState
+            icon={Heart}
+            title="No saved vehicles"
+            description="You haven't added any vehicles to your wishlist yet."
+            action={<Link href="/cars" className="btn-3d btn-3d-orange">Browse vehicles</Link>}
+          />
         )}
       </div>
     </div>

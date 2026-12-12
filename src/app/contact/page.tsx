@@ -57,9 +57,9 @@ export default function ContactPage() {
   };
 
   return (
-    <div style={{ minHeight: '100vh', background: '#f5f7fa', paddingBottom: 64 }}>
+    <div style={{ minHeight: '100vh', paddingBottom: 64 }}>
       {/* Header */}
-      <div style={{ background: '#1b3a6b', color: '#fff', padding: '40px 0', textAlign: 'center' }}>
+      <div className="page-banner" style={{ padding: '40px 0', textAlign: 'center' }}>
         <div className="container">
           <h1 style={{ fontWeight: 800, fontSize: '2rem', marginBottom: 8 }}>
             Get in Touch
@@ -74,18 +74,18 @@ export default function ContactPage() {
         
         {/* Info Cards */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: 20, marginBottom: 32 }}>
-          <div style={{ background: '#fff', borderRadius: 14, padding: 24, boxShadow: '0 2px 8px rgba(0,0,0,.06)', textAlign: 'center' }}>
+          <div className="slab" style={{ padding: 24, textAlign: 'center' }}>
             <div style={{ fontSize: '2rem', marginBottom: 12 }}>📞</div>
             <h3 style={{ fontWeight: 700, fontSize: '1rem', color: '#111827', marginBottom: 8 }}>Call Us</h3>
             <p style={{ color: '#6b7280', fontSize: '.85rem', marginBottom: 12 }}>Mon-Sat: 9am - 6pm</p>
             <p style={{ color: '#e8612c', fontWeight: 800, fontSize: '1.2rem' }}>+92 300 1234567</p>
           </div>
-          <div style={{ background: '#fff', borderRadius: 14, padding: 24, boxShadow: '0 2px 8px rgba(0,0,0,.06)', textAlign: 'center' }}>
+          <div className="slab" style={{ padding: 24, textAlign: 'center' }}>
             <div style={{ fontSize: '2rem', marginBottom: 12 }}>📍</div>
             <h3 style={{ fontWeight: 700, fontSize: '1rem', color: '#111827', marginBottom: 8 }}>Visit Us</h3>
             <p style={{ color: '#6b7280', fontSize: '.85rem', lineHeight: 1.6 }}>Chaudhary Motors Dealership<br/>Gulberg III, Lahore<br/>Pakistan</p>
           </div>
-          <div style={{ background: '#fff', borderRadius: 14, padding: 24, boxShadow: '0 2px 8px rgba(0,0,0,.06)', textAlign: 'center' }}>
+          <div className="slab" style={{ padding: 24, textAlign: 'center' }}>
             <div style={{ fontSize: '2rem', marginBottom: 12 }}>✉️</div>
             <h3 style={{ fontWeight: 700, fontSize: '1rem', color: '#111827', marginBottom: 8 }}>Email Us</h3>
             <p style={{ color: '#6b7280', fontSize: '.85rem', marginBottom: 4 }}>General Inquiries</p>
@@ -94,7 +94,7 @@ export default function ContactPage() {
         </div>
 
         {/* Main Form */}
-        <div style={{ background: '#fff', borderRadius: 16, overflow: 'hidden', boxShadow: '0 4px 16px rgba(0,0,0,.08)' }}>
+        <div className="slab" style={{ overflow: 'hidden' }}>
           {/* Tabs */}
           <div style={{ display: 'flex', borderBottom: '1px solid #e5e7eb' }}>
             <button 

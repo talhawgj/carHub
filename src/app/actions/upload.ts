@@ -1,41 +1,47 @@
 'use server';
 
-import { createClient } from '@supabase/supabase-js';
+import { createAdminSupabaseClient } from '@/lib/supabaseServer';
+import { matchesImageSignature } from '@/lib/image-signature';
+import { getErrorMessage, requireAuthenticatedUser } from '@/lib/server-auth';
 
 export async function uploadImage(formData: FormData) {
   try {
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
-    const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ''; 
-    const supabase = createClient(supabaseUrl, supabaseKey);
-
-    const file = formData.get('file') as File;
-    if (!file) {
-      throw new Error('No file provided');
+    await requireAuthenticatedUser();
+    const adminSupabase = createAdminSupabaseClient();
+    const file = formData.get('file');
+    if (!(file instanceof File)) {
+      return { success: false, message: 'No file provided' };
     }
 
-    const fileExt = file.name.split('.').pop();
-    const fileName = `${Math.random().toString(36).substring(2, 15)}_${Date.now()}.${fileExt}`;
-    const filePath = `cars/${fileName}`;
+    const allowedTypes = new Set(['image/jpeg', 'image/png', 'image/webp']);
+    if (!allowedTypes.has(file.type) || file.size > 10 * 1024 * 1024) {
+      return { success: false, message: 'Only JPG, PNG, or WebP images up to 10 MB are allowed' };
+    }
 
-    const { error: uploadError } = await supabase.storage
-      .from('vehicle-images')
-      .upload(filePath, file, {
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    if (!matchesImageSignature(bytes, file.type)) {
+      return { success: false, message: 'File content does not match its image type' };
+    }
+
+    const bucketName = process.env.NEXT_PUBLIC_STORAGE_BUCKET || 'vehicle-images';
+    const extension = file.type === 'image/jpeg' ? 'jpg' : file.type.split('/')[1];
+    const filePath = `cars/${crypto.randomUUID()}.${extension}`;
+    const { error: uploadError } = await adminSupabase.storage
+      .from(bucketName)
+      .upload(filePath, bytes, {
+        contentType: file.type,
         cacheControl: '3600',
-        upsert: false
+        upsert: false,
       });
 
     if (uploadError) {
-      throw uploadError;
+      return { success: false, message: uploadError.message };
     }
 
-    // Get public URL
-    const { data } = supabase.storage
-      .from('vehicle-images')
-      .getPublicUrl(filePath);
-
+    const { data } = adminSupabase.storage.from(bucketName).getPublicUrl(filePath);
     return { success: true, url: data.publicUrl };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Upload failed:', error);
-    return { success: false, message: error.message };
+    return { success: false, message: getErrorMessage(error, 'Image upload failed') };
   }
 }

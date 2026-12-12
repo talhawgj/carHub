@@ -13,7 +13,7 @@ A full-stack Next.js application for managing car listings with Supabase backend
      - `anon public key` → `NEXT_PUBLIC_SUPABASE_ANON_KEY`
      - `service_role key` → `SUPABASE_SERVICE_ROLE_KEY`
 
-3. Create the database tables (see [ARCHITECTURE.md](./ARCHITECTURE.md) for SQL)
+3. Apply [`supabase/migrations/001_unified_schema.sql`](./supabase/migrations/001_unified_schema.sql) in the Supabase SQL editor or with the Supabase CLI. This migration creates the unified listings/auctions model, RLS policies, Auth profile trigger, and atomic auction RPCs.
 
 4. Create a storage bucket named `car-images`:
    - Go to **Storage → New bucket**
@@ -29,6 +29,9 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=your_anon_key
 SUPABASE_SERVICE_ROLE_KEY=your_service_role_key
 NEXT_PUBLIC_STORAGE_BUCKET=car-images
 ```
+
+The application fails fast when these values are missing. Never expose
+`SUPABASE_SERVICE_ROLE_KEY` to browser code or commit it to source control.
 
 ### 3. Install & Run
 
@@ -73,7 +76,7 @@ Key directories:
 
 ## Tech Stack
 
-- **Frontend**: Next.js 15, React 19, Tailwind CSS
+- **Frontend**: Next.js 16, React 19, Tailwind CSS
 - **Backend**: Next.js API Routes
 - **Database**: Supabase (PostgreSQL)
 - **Storage**: Supabase Storage
@@ -109,13 +112,10 @@ See [ARCHITECTURE.md](./ARCHITECTURE.md) for detailed security guidelines.
 
 ## Next Steps
 
-1. Set up Supabase authentication
-2. Add user profile pages
-3. Implement car search with filters
-4. Add image upload UI
-5. Build seller dashboard
-6. Add payment integration
-7. Implement notifications
+1. Configure Supabase Auth email and phone providers
+2. Deploy the application with the required environment variables
+3. Schedule `close_expired_auctions()` using a trusted server-side cron or Supabase scheduler
+4. Configure production payment and email providers before enabling real transactions
 
 ## License
 

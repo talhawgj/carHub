@@ -1,37 +1,60 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, use } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/authContext';
 import { createInspectionCheckoutSession } from '@/app/actions/payments';
+import { 
+  Calendar, 
+  Clock, 
+  ShieldCheck, 
+  CheckCircle, 
+  AlertCircle, 
+  ArrowRight, 
+  CreditCard,
+  Sparkles 
+} from 'lucide-react';
 
 const DATES = Array.from({ length: 7 }, (_, i) => {
   const d = new Date();
-  d.setDate(d.getDate() + i + 1); // Start from tomorrow
+  d.setDate(d.getDate() + i + 1);
   return d;
 });
 
 const TIME_SLOTS = [
-  '09:00 AM', '10:30 AM', '12:00 PM', 
-  '02:00 PM', '03:30 PM', '05:00 PM'
+  '09:00 AM',
+  '10:30 AM',
+  '12:00 PM',
+  '02:00 PM',
+  '03:30 PM',
+  '05:00 PM',
 ];
 
-export default function BookInspectionPage({ params }: { params: { listingId: string } }) {
+export default function BookInspectionPage({
+  params,
+}: {
+  params: Promise<{ listingId: string }>;
+}) {
+  const resolvedParams = use(params);
+  const listingId = resolvedParams.listingId;
+
   const { user } = useAuth();
   const router = useRouter();
-  const [selectedDate, setSelectedDate] = useState<Date | null>(null);
-  const [selectedTime, setSelectedTime] = useState<string | null>(null);
+
+  const [selectedDate, setSelectedDate] = useState<Date>(DATES[0]);
+  const [selectedTime, setSelectedTime] = useState<string>(TIME_SLOTS[0]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
   const handleBook = async () => {
     if (!selectedDate || !selectedTime) {
-      setError('Please select both a date and a time slot.');
+      setError('Please select both an inspection date and time slot.');
       return;
     }
 
     if (!user) {
-      setError('You must be logged in.');
+      setError('Please sign in to proceed with inspection booking.');
+      router.push('/login');
       return;
     }
 
@@ -39,110 +62,144 @@ export default function BookInspectionPage({ params }: { params: { listingId: st
     setError('');
 
     try {
-      const result = await createInspectionCheckoutSession(
-        user.id,
-        params.listingId,
+      const res = await createInspectionCheckoutSession(
+        listingId,
         selectedDate.toISOString(),
-        selectedTime,
-        5000 // PKR 5,000 fee
+        selectedTime
       );
-      
-      if (result.success && result.url) {
-        router.push(result.url); // Redirect to mock checkout
+
+      if (res.success && res.url) {
+        router.push(res.url);
       } else {
-        setError(result.message || 'Failed to initiate checkout.');
+        setError(res.message || 'Failed to initiate checkout.');
       }
     } catch (err: any) {
-      setError(err.message || 'An error occurred.');
+      setError(err.message || 'An unexpected error occurred.');
     } finally {
       setLoading(false);
     }
   };
 
-
-
   return (
-    <div style={{ background: '#f5f7fa', minHeight: '100vh', padding: '48px 0' }}>
-      <div className="container" style={{ maxWidth: 600 }}>
+    <div className="min-h-screen py-12">
+      <div className="container mx-auto px-4 max-w-2xl">
         
-        <div style={{ background: '#fff', borderRadius: 16, padding: '40px', boxShadow: '0 4px 20px rgba(0,0,0,.04)' }}>
-          <h1 style={{ fontWeight: 800, fontSize: '1.5rem', color: '#111827', marginBottom: 8, textAlign: 'center' }}>Book Your Inspection</h1>
-          <p style={{ color: '#6b7280', fontSize: '.95rem', textAlign: 'center', marginBottom: 32 }}>Select a suitable time for our Autofy inspector to evaluate your car.</p>
+        {/* Header */}
+        <div className="text-center mb-8">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-600 text-xs font-bold uppercase tracking-wider mb-2">
+            <ShieldCheck className="w-4 h-4" />
+            <span>Autofy Certified 200-Point Inspection</span>
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+            Schedule Vehicle Inspection
+          </h1>
+          <p className="text-xs sm:text-sm text-slate-500 mt-1 max-w-md mx-auto">
+            Choose your preferred date and time. An Autofy certified engineer will inspect your vehicle on-site.
+          </p>
+        </div>
 
+        {/* Card */}
+        <div className="slab !rounded-3xl p-6 sm:p-8 space-y-8">
           {error && (
-            <div style={{ background: '#fef2f2', color: '#dc2626', padding: '16px', borderRadius: 8, marginBottom: 24, fontWeight: 600 }}>
-              {error}
+            <div className="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 flex-shrink-0" />
+              <span>{error}</span>
             </div>
           )}
 
-          <div style={{ marginBottom: 32 }}>
-            <h3 style={{ fontWeight: 700, fontSize: '1.1rem', color: '#374151', marginBottom: 16 }}>1. Select Date</h3>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(100px, 1fr))', gap: 12 }}>
-              {DATES.map((d, i) => (
-                <button
-                  key={i}
-                  onClick={() => setSelectedDate(d)}
-                  style={{
-                    padding: '16px 12px',
-                    borderRadius: 12,
-                    border: selectedDate?.toDateString() === d.toDateString() ? '2px solid #1b3a6b' : '1px solid #e5e7eb',
-                    background: selectedDate?.toDateString() === d.toDateString() ? '#f0f4f8' : '#fff',
-                    textAlign: 'center',
-                    transition: 'all .2s'
-                  }}
-                >
-                  <div style={{ fontSize: '.8rem', color: '#6b7280', textTransform: 'uppercase', fontWeight: 600 }}>
-                    {d.toLocaleDateString('en-US', { weekday: 'short' })}
-                  </div>
-                  <div style={{ fontSize: '1.2rem', fontWeight: 800, color: '#111827', marginTop: 4 }}>
-                    {d.getDate()}
-                  </div>
-                  <div style={{ fontSize: '.75rem', color: '#6b7280' }}>
-                    {d.toLocaleDateString('en-US', { month: 'short' })}
-                  </div>
-                </button>
-              ))}
+          {/* Date Picker */}
+          <div>
+            <div className="flex items-center gap-2 text-xs font-black text-slate-900 uppercase tracking-wider mb-3">
+              <Calendar className="w-4 h-4 text-orange-500" />
+              <span>1. Select Inspection Date</span>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              {DATES.map((d, i) => {
+                const isSelected = selectedDate.toDateString() === d.toDateString();
+                return (
+                  <button
+                    key={i}
+                    type="button"
+                    onClick={() => setSelectedDate(d)}
+                    className={`p-3.5 rounded-2xl border text-center transition-all ${
+                      isSelected
+                        ? 'border-orange-500 bg-orange-50/30 text-orange-600 ring-2 ring-orange-500/20 shadow-sm'
+                        : 'border-slate-200 bg-white hover:border-slate-300 text-slate-700'
+                    }`}
+                  >
+                    <div className="text-[10px] font-bold text-slate-400 uppercase">
+                      {d.toLocaleDateString('en-US', { weekday: 'short' })}
+                    </div>
+                    <div className="text-lg font-black text-slate-900 mt-0.5">
+                      {d.getDate()}
+                    </div>
+                    <div className="text-[10px] font-semibold text-slate-500">
+                      {d.toLocaleDateString('en-US', { month: 'short' })}
+                    </div>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
-          <div style={{ marginBottom: 40 }}>
-            <h3 style={{ fontWeight: 700, fontSize: '1.1rem', color: '#374151', marginBottom: 16 }}>2. Select Time</h3>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12 }}>
-              {TIME_SLOTS.map((t, i) => (
-                <button
-                  key={i}
-                  onClick={() => setSelectedTime(t)}
-                  style={{
-                    padding: '12px',
-                    borderRadius: 8,
-                    border: selectedTime === t ? '2px solid #1b3a6b' : '1px solid #e5e7eb',
-                    background: selectedTime === t ? '#1b3a6b' : '#fff',
-                    color: selectedTime === t ? '#fff' : '#374151',
-                    fontWeight: 600,
-                    fontSize: '.9rem',
-                    transition: 'all .2s'
-                  }}
-                >
-                  {t}
-                </button>
-              ))}
+          {/* Time Slots */}
+          <div>
+            <div className="flex items-center gap-2 text-xs font-black text-slate-900 uppercase tracking-wider mb-3">
+              <Clock className="w-4 h-4 text-orange-500" />
+              <span>2. Select Preferred Time Slot</span>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              {TIME_SLOTS.map((t, i) => {
+                const isSelected = selectedTime === t;
+                return (
+                  <button
+                    key={i}
+                    type="button"
+                    onClick={() => setSelectedTime(t)}
+                    className={`py-3 px-4 rounded-xl border text-xs font-bold transition-all text-center ${
+                      isSelected
+                        ? 'border-orange-500 bg-orange-500 text-white shadow-md shadow-orange-500/20'
+                        : 'border-slate-200 bg-white hover:border-slate-300 text-slate-700'
+                    }`}
+                  >
+                    {t}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
-          <div style={{ padding: '24px', background: '#f8fafc', borderRadius: 12, marginBottom: 24, border: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontWeight: 600, color: '#475569' }}>Inspection Fee</span>
-            <span style={{ fontWeight: 800, color: '#0f172a', fontSize: '1.25rem' }}>PKR 5,000</span>
+          {/* Pricing Summary */}
+          <div className="well p-5 flex items-center justify-between">
+            <div>
+              <p className="text-xs font-bold text-slate-900">Autofy 200+ Point Inspection Fee</p>
+              <p className="text-[11px] text-slate-400">Includes digital report & auction certification</p>
+            </div>
+            <div className="text-xl font-black text-slate-900">PKR 5,000</div>
           </div>
 
-          <button 
-            onClick={handleBook} 
-            disabled={loading} 
-            className="btn-primary" 
-            style={{ width: '100%', padding: 16, fontSize: '1.1rem', opacity: loading ? 0.7 : 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}
+          {/* Submit Button */}
+          <button
+            type="button"
+            onClick={handleBook}
+            disabled={loading}
+            className="btn-3d btn-3d-orange w-full !py-4 !font-black !text-sm disabled:opacity-70 flex items-center justify-center gap-2"
           >
-            {loading ? 'Processing...' : 'Proceed to Payment 💳'}
+            {loading ? (
+              <>
+                <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                <span>Processing Appointment...</span>
+              </>
+            ) : (
+              <>
+                <CreditCard className="w-4 h-4" />
+                <span>Proceed to Payment (PKR 5,000)</span>
+                <ArrowRight className="w-4 h-4" />
+              </>
+            )}
           </button>
         </div>
+
       </div>
     </div>
   );

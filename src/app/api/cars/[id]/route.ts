@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { normalizeCarFromDb, parseAndValidateCarPrice, toCarDbPayload } from '@/lib/carTransform';
-import { supabaseServer } from '@/lib/supabase';
+import { createServerSupabaseClient } from '@/lib/supabaseServer';
+import { requireAuthenticatedUser } from '@/lib/server-auth';
 import type { Database } from '@/types/supabase';
 
 export async function GET(
@@ -9,7 +10,7 @@ export async function GET(
 ) {
   const { id } = await params;
   try {
-    const supabase = supabaseServer();
+    const supabase = await createServerSupabaseClient();
 
     const { data, error } = await supabase
       .from('cars')
@@ -39,7 +40,8 @@ export async function PUT(
 ) {
   const { id } = await params;
   try {
-    const supabase = supabaseServer();
+    const user = await requireAuthenticatedUser();
+    const supabase = await createServerSupabaseClient();
     const body = await request.json();
 
     if (body.price !== undefined && body.price !== null) {
@@ -52,6 +54,7 @@ export async function PUT(
       .from('cars')
       .update(dbPayload)
       .eq('id', id)
+      .eq('seller_id', user.id)
       .select()
       .single();
 
@@ -74,12 +77,14 @@ export async function DELETE(
 ) {
   const { id } = await params;
   try {
-    const supabase = supabaseServer();
+    const user = await requireAuthenticatedUser();
+    const supabase = await createServerSupabaseClient();
 
     const { error } = await supabase
       .from('cars')
       .delete()
-      .eq('id', id);
+      .eq('id', id)
+      .eq('seller_id', user.id);
 
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 400 });

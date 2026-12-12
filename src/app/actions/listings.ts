@@ -1,73 +1,135 @@
 'use server';
 
-import { createClient } from '@supabase/supabase-js';
 import { revalidatePath } from 'next/cache';
+import { createAdminSupabaseClient } from '@/lib/supabaseServer';
+import { getErrorMessage, requireAuthenticatedUser } from '@/lib/server-auth';
+import { z } from 'zod';
 
-// Using server actions with a service role to bypass some RLS for simplicity in MVP,
-// or we can pass the auth token. We'll use the anon key for now assuming standard setup.
-export async function createListing(data: any, userId: string) {
+const listingInputSchema = z.object({
+  make: z.string().trim().min(1, 'Make is required').max(40),
+  model: z.string().trim().min(1, 'Model is required').max(60),
+  year: z.coerce.number().min(1950).max(new Date().getFullYear() + 1),
+  variant: z.string().optional(),
+  city: z.string().min(1, 'City is required'),
+  mileage: z.coerce.number().min(0).default(0),
+  condition: z.string().default('used'),
+  fuelType: z.string().default('gasoline'),
+  transmission: z.string().default('automatic'),
+  color: z.string().optional(),
+  category: z.string().default('sedan'),
+  description: z.string().optional(),
+  demandPrice: z.coerce.number().min(0, 'Demand price is required'),
+  reservePrice: z.coerce.number().min(0).optional(),
+  saleType: z.enum(['auction', 'direct']).default('auction'),
+  images: z.array(z.string().url().max(1000)).max(20).default([]),
+});
+
+export async function createListing(data: unknown) {
   try {
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
-    const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ''; 
-    const supabase = createClient(supabaseUrl, supabaseKey);
+    const user = await requireAuthenticatedUser();
 
-    // Because 'makes' and 'models' might not be fully seeded yet, 
-    // we should fetch or create them to satisfy foreign keys.
-    // In a real app with strict DB schema, we need actual UUIDs.
-    // For MVP, if we don't have UUIDs, we'll try to find them or insert dummy ones if RLS permits.
-    // To avoid FK errors on MVP, let's assume makes and models tables exist and we just use arbitrary hardcoded UUIDs for now,
-    // or we fetch them if they exist.
-    
-    // Attempt to get Make ID
-    let makeId = null;
-    const { data: makeData } = await supabase.from('makes').select('id').ilike('name', data.make).single();
-    if (makeData) {
-      makeId = makeData.id;
+    const validated = listingInputSchema.safeParse(data);
+    if (!validated.success) {
+      const msg =
+        validated.error.issues?.[0]?.message ||
+        'Validation error';
+      return { success: false, message: msg };
+    }
+
+    const d = validated.data;
+    const adminSupabase = createAdminSupabaseClient();
+
+    // 1. Resolve or Insert Make
+    let makeId: string | null = null;
+    const { data: existingMake } = await adminSupabase
+      .from('makes')
+      .select('id')
+      .ilike('name', d.make)
+      .maybeSingle();
+
+    if (existingMake) {
+      makeId = existingMake.id;
     } else {
-      // Insert Make if doesn't exist (assuming admin rights or open RLS for makes)
-      const { data: newMake } = await supabase.from('makes').insert({ name: data.make, slug: data.make.toLowerCase() }).select('id').single();
+      const { data: newMake } = await adminSupabase
+        .from('makes')
+        .insert({ name: d.make, slug: d.make.toLowerCase().replace(/[^a-z0-9]+/g, '-') })
+        .select('id')
+        .single();
       if (newMake) makeId = newMake.id;
     }
 
-    // Attempt to get Model ID
-    let modelId = null;
+    // 2. Resolve or Insert Model
+    let modelId: string | null = null;
     if (makeId) {
-      const { data: modelData } = await supabase.from('models').select('id').ilike('name', data.model).eq('make_id', makeId).single();
-      if (modelData) {
-        modelId = modelData.id;
+      const { data: existingModel } = await adminSupabase
+        .from('models')
+        .select('id')
+        .ilike('name', d.model)
+        .eq('make_id', makeId)
+        .maybeSingle();
+
+      if (existingModel) {
+        modelId = existingModel.id;
       } else {
-        const { data: newModel } = await supabase.from('models').insert({ name: data.model, slug: data.model.toLowerCase(), make_id: makeId }).select('id').single();
+        const { data: newModel } = await adminSupabase
+          .from('models')
+          .insert({
+            name: d.model,
+            slug: d.model.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+            make_id: makeId,
+          })
+          .select('id')
+          .single();
         if (newModel) modelId = newModel.id;
       }
     }
 
-    // Generate a unique slug
-    const slug = `${data.make.toLowerCase()}-${data.model.toLowerCase()}-${data.year}-${Date.now()}`;
+    // 3. Generate unique slug
+    const cleanVariant = (d.variant || '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    const slug = `${d.make.toLowerCase()}-${d.model.toLowerCase()}-${cleanVariant ? cleanVariant + '-' : ''}${d.year}-${Date.now().toString().slice(-6)}`;
 
-    const { data: listing, error } = await supabase
+    // 4. Insert into unified listings table
+    const { data: listing, error: listingError } = await adminSupabase
       .from('listings')
       .insert({
-        seller_id: userId,
+        seller_id: user.id,
         make_id: makeId,
         model_id: modelId,
-        year: parseInt(data.year),
-        variant: data.variant,
-        city: data.city,
-        description: data.description,
-        demand_price: parseFloat(data.demandPrice),
-        reserve_price: parseFloat(data.reservePrice),
+        title: `${d.year} ${d.make} ${d.model} ${d.variant || ''}`.trim(),
+        year: d.year,
+        variant: d.variant || '',
+        city: d.city,
+        mileage: d.mileage,
+        condition: d.condition,
+        fuel_type: d.fuelType,
+        transmission: d.transmission,
+        color: d.color || '',
+        category: d.category,
+        description: d.description || '',
+        sale_type: d.saleType,
+        demand_price: d.demandPrice,
+        reserve_price: d.reservePrice || d.demandPrice,
         status: 'draft',
-        slug: slug,
+        slug,
+        images: d.images,
+        is_available: true,
       })
-      .select('id')
+      .select('id, slug')
       .single();
 
-    if (error) throw new Error(error.message);
+    if (listingError) {
+      console.error('Listing insert error:', listingError);
+      return { success: false, message: listingError.message };
+    }
 
     revalidatePath('/dashboard');
-    return { success: true, listingId: listing.id };
-  } catch (error: any) {
-    console.error('Create listing error:', error);
-    return { success: false, message: error.message || 'Failed to create listing' };
+    revalidatePath('/dashboard/garage');
+    revalidatePath('/auctions');
+    revalidatePath('/cars');
+
+    return { success: true, listingId: listing.id, slug: listing.slug };
+  } catch (error: unknown) {
+    console.error('Create listing exception:', error);
+    return { success: false, message: getErrorMessage(error, 'Failed to create listing') };
   }
 }

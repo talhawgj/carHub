@@ -102,7 +102,7 @@ export function CarsPageContent() {
     let f = [...cars];
     if (searchTerm) {
       const t = searchTerm.toLowerCase();
-      f = f.filter(c => c.title?.toLowerCase().includes(t) || c.make.toLowerCase().includes(t) || c.model.toLowerCase().includes(t) || c.description.toLowerCase().includes(t));
+      f = f.filter(c => (c.title?.toLowerCase().includes(t) || c.make.toLowerCase().includes(t) || c.model.toLowerCase().includes(t) || c.description?.toLowerCase().includes(t)));
     }
     if (category) f = f.filter(c => c.category === category);
     if (condition) f = f.filter(c => c.condition === condition);
@@ -116,7 +116,7 @@ export function CarsPageContent() {
     else if (sortBy === 'price-high') f.sort((a, b) => b.price - a.price);
     else if (sortBy === 'year-new') f.sort((a, b) => b.year - a.year);
     else if (sortBy === 'year-old') f.sort((a, b) => a.year - b.year);
-    else f.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+    else f.sort((a, b) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime());
     setFilteredCars(f);
   }, [cars, searchTerm, category, condition, transmission, fuelType, minPrice, maxPrice, minYear, maxYear, sortBy]);
 
@@ -126,7 +126,7 @@ export function CarsPageContent() {
   };
 
   const FilterSidebar = () => (
-    <div style={{ background: '#fff', borderRadius: 14, padding: 20, boxShadow: '0 2px 8px rgba(0,0,0,.06)' }}>
+    <div className="slab" style={{ padding: 20 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
         <h2 style={{ fontWeight: 700, fontSize: '1rem', color: '#111827' }}>Filters</h2>
         <button onClick={clearAll} style={{ color: '#e8612c', fontSize: '.8rem', fontWeight: 600 }}>Clear All</button>
@@ -221,9 +221,9 @@ export function CarsPageContent() {
   );
 
   return (
-    <div style={{ minHeight: '100vh', background: '#f5f7fa', paddingBottom: 48 }}>
+    <div style={{ minHeight: '100vh', paddingBottom: 48 }}>
       {/* Page Header */}
-      <div style={{ background: '#1b3a6b', color: '#fff', padding: '28px 0' }}>
+      <div className="page-banner" style={{ padding: '28px 0' }}>
         <div className="container">
           <h1 style={{ fontWeight: 800, fontSize: '1.6rem' }}>Browse All Vehicles</h1>
           <p style={{ color: 'rgba(255,255,255,.75)', fontSize: '.875rem', marginTop: 4 }}>
@@ -282,7 +282,7 @@ export function CarsPageContent() {
                 {filteredCars.map(car => <CarCard key={car.id} car={car} />)}
               </div>
             ) : (
-              <div style={{ textAlign: 'center', padding: '60px 20px', background: '#fff', borderRadius: 14, boxShadow: '0 2px 8px rgba(0,0,0,.06)' }}>
+              <div className="slab" style={{ textAlign: 'center', padding: '60px 20px' }}>
                 <div style={{ fontSize: '3rem', marginBottom: 12 }}>🔍</div>
                 <p style={{ color: '#374151', fontWeight: 600, marginBottom: 8 }}>No vehicles match your filters</p>
                 <button onClick={clearAll} style={{ color: '#e8612c', fontWeight: 600, fontSize: '.875rem' }}>Clear all filters</button>

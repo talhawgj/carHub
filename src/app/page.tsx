@@ -1,117 +1,113 @@
 'use client';
+
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { CardSkeleton } from '@/components/ui/Skeleton';
+import { HeroScene, type HeroSceneData } from '@/components/ui/HeroScene';
 import { getSupabaseClient } from '@/lib/supabase';
-import type { Car } from '@/types';
+import { AuctionCard, type AuctionCardData } from '@/components/auctions/AuctionCard';
+import { 
+  Search, 
+  ShieldCheck, 
+  Gavel, 
+  CheckCircle2, 
+  ArrowRight, 
+  Sparkles, 
+  Zap, 
+  Users, 
+  Layers, 
+  Car, 
+  Timer, 
+  Award,
+  ChevronRight
+} from 'lucide-react';
 
-// Mock data for UI development before hooking up to DB
 const BRANDS = [
-  { name: 'Toyota', logo: 'https://cdn.worldvectorlogo.com/logos/toyota-2.svg' },
-  { name: 'Honda', logo: 'https://cdn.worldvectorlogo.com/logos/honda-5.svg' },
-  { name: 'Suzuki', logo: 'https://cdn.worldvectorlogo.com/logos/suzuki.svg' },
-  { name: 'Hyundai', logo: 'https://cdn.worldvectorlogo.com/logos/hyundai-1.svg' },
-  { name: 'KIA', logo: 'https://cdn.worldvectorlogo.com/logos/kia-motors-1.svg' },
-  { name: 'Changan', logo: 'https://cdn.worldvectorlogo.com/logos/changan.svg' },
-  { name: 'Haval', logo: 'https://cdn.worldvectorlogo.com/logos/haval.svg' },
-  { name: 'MG', logo: 'https://cdn.worldvectorlogo.com/logos/mg-motor-1.svg' },
-  { name: 'Mercedes-Benz', logo: 'https://cdn.worldvectorlogo.com/logos/mercedes-benz-9.svg' },
-  { name: 'Audi', logo: 'https://cdn.worldvectorlogo.com/logos/audi-13.svg' },
+  { name: 'Toyota', logo: 'https://cdn.worldvectorlogo.com/logos/toyota-2.svg', count: '140+ Listed' },
+  { name: 'Honda', logo: 'https://cdn.worldvectorlogo.com/logos/honda-5.svg', count: '95+ Listed' },
+  { name: 'Suzuki', logo: 'https://cdn.worldvectorlogo.com/logos/suzuki.svg', count: '180+ Listed' },
+  { name: 'KIA', logo: 'https://cdn.worldvectorlogo.com/logos/kia-motors-1.svg', count: '45+ Listed' },
+  { name: 'Hyundai', logo: 'https://cdn.worldvectorlogo.com/logos/hyundai-1.svg', count: '38+ Listed' },
+  { name: 'Changan', logo: 'https://cdn.worldvectorlogo.com/logos/changan.svg', count: '24+ Listed' },
+  { name: 'MG', logo: 'https://cdn.worldvectorlogo.com/logos/mg-motor-1.svg', count: '20+ Listed' },
+  { name: 'Haval', logo: 'https://cdn.worldvectorlogo.com/logos/haval.svg', count: '18+ Listed' },
+];
+
+const BODY_TYPES = [
+  { name: 'Sedan', icon: '🚗', query: 'sedan' },
+  { name: 'SUV / Crossover', icon: '🚙', query: 'suv' },
+  { name: 'Hatchback', icon: '🚘', query: 'hatchback' },
+  { name: 'Luxury / Coupe', icon: '🏎️', query: 'coupe' },
 ];
 
 const PRICE_RANGES = [
-  { label: 'Under 10 Lacs', min: 0, max: 1000000 },
-  { label: '10 - 20 Lacs', min: 1000000, max: 2000000 },
-  { label: '20 - 40 Lacs', min: 2000000, max: 4000000 },
-  { label: '40 - 80 Lacs', min: 4000000, max: 8000000 },
-  { label: '80+ Lacs', min: 8000000, max: 999999999 },
+  { label: 'Under 15 Lacs', min: 0, max: 1500000 },
+  { label: '15 - 30 Lacs', min: 1500000, max: 3000000 },
+  { label: '30 - 60 Lacs', min: 3000000, max: 6000000 },
+  { label: '60+ Lacs', min: 6000000, max: 50000000 },
 ];
 
-const STATS = [
-  { value: '14-Day', label: 'Live Auctions' },
-  { value: '200+', label: 'Point Inspections' },
-  { value: '10+', label: 'Top Brands' },
-  { value: '100%', label: 'Verified Bidders' },
+const KEY_METRICS = [
+  { value: '14-Day', label: 'Transparent Bidding', icon: Timer },
+  { value: '200+', label: 'Point Autofy Inspection', icon: ShieldCheck },
+  { value: 'PKR 1.2B+', label: 'Transaction Volume', icon: Award },
+  { value: '100%', label: 'Verified Sellers & Bidders', icon: Users },
 ];
 
-function AuctionTimer({ endsAt }: { endsAt: string }) {
-  const [timeLeft, setTimeLeft] = useState('');
-  
-  useEffect(() => {
-    const target = new Date(endsAt).getTime();
-    const interval = setInterval(() => {
-      const now = new Date().getTime();
-      const diff = target - now;
-      if (diff <= 0) {
-        setTimeLeft('Ended');
-        clearInterval(interval);
-        return;
-      }
-      const d = Math.floor(diff / (1000 * 60 * 60 * 24));
-      const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-      const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-      const s = Math.floor((diff % (1000 * 60)) / 1000);
-      setTimeLeft(`${d}d ${h}h ${m}m ${s}s`);
-    }, 1000);
-    return () => clearInterval(interval);
-  }, [endsAt]);
-
-  const isEndingSoon = timeLeft !== 'Ended' && timeLeft.includes('0d 0h');
-
-  return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: isEndingSoon ? '#dc2626' : '#4b5563', fontWeight: 600, fontSize: '.85rem' }}>
-      ⏱️ {timeLeft}
-    </div>
-  );
-}
-
-function AuctionCard({ auction }: { auction: any }) {
-  return (
-    <Link href={`/auctions/${auction.slug}`} style={{ display: 'block', textDecoration: 'none' }}>
-      <div className="car-card" style={{ height: '100%', position: 'relative' }}>
-        <div style={{ position: 'relative', height: 200, background: '#e5e7eb', overflow: 'hidden' }}>
-          {auction.image ? (
-            <img src={auction.image} alt={auction.title} style={{ width: '100%', height: '100%', objectFit: 'cover', transition: 'transform .4s' }}
-              onMouseEnter={e => (e.currentTarget.style.transform = 'scale(1.05)')}
-              onMouseLeave={e => (e.currentTarget.style.transform = 'scale(1)')} />
-          ) : (
-            <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '3rem', color: '#9ca3af' }}>🚗</div>
-          )}
-          <div style={{ position: 'absolute', top: 10, left: 10, display: 'flex', gap: 6 }}>
-            <span className="badge badge-orange">Live Auction</span>
-            {auction.isInspected && <span className="badge badge-green">Autofy Inspected</span>}
-          </div>
-        </div>
-        <div style={{ padding: '14px 16px 16px', flex: 1, display: 'flex', flexDirection: 'column' }}>
-          <h3 style={{ fontWeight: 700, fontSize: '1rem', color: '#111827', marginBottom: 4 }}>
-            {auction.year} {auction.make} {auction.model}
-          </h3>
-          <p style={{ fontSize: '.8rem', color: '#6b7280', marginBottom: 12 }}>{auction.city} • {auction.variant}</p>
-          
-          <div style={{ borderTop: '1px solid #f3f4f6', paddingTop: 12, marginTop: 'auto' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 8 }}>
-              <div>
-                <p style={{ fontSize: '.75rem', color: '#6b7280', textTransform: 'uppercase', letterSpacing: '.05em', fontWeight: 700 }}>Current Bid</p>
-                <p style={{ fontWeight: 800, fontSize: '1.25rem', color: '#1b3a6b' }}>
-                  PKR {(auction.currentBid || 0).toLocaleString()}
-                </p>
-              </div>
-              <div style={{ textAlign: 'right' }}>
-                <p style={{ fontSize: '.75rem', color: '#6b7280', fontWeight: 600 }}>{auction.bidCount || 0} Bids</p>
-              </div>
-            </div>
-            <div style={{ background: '#f3f4f6', padding: '8px 12px', borderRadius: 8, marginTop: 8 }}>
-              <AuctionTimer endsAt={auction.endsAt} />
-            </div>
-          </div>
-        </div>
-      </div>
-    </Link>
-  );
+// Curated previews shown when the database is empty or unreachable.
+function buildDemoAuctions(): AuctionCardData[] {
+  return [
+            {
+              id: 'auc-1',
+              slug: 'toyota-yaris-ativ-x-2023',
+              make: 'Toyota',
+              model: 'Yaris ATIV X',
+              year: 2023,
+              variant: '1.5 CVT',
+              city: 'Lahore',
+              currentBid: 4350000,
+              bidCount: 19,
+              endsAt: new Date(Date.now() + 86400000 * 2.5).toISOString(),
+              image: 'https://images.unsplash.com/photo-1606611013016-969c19ba27bb?auto=format&fit=crop&q=80&w=1000',
+              inspectionScore: 9.4,
+            },
+            {
+              id: 'auc-2',
+              slug: 'honda-civic-rs-turbo-2022',
+              make: 'Honda',
+              model: 'Civic RS',
+              year: 2022,
+              variant: 'Turbo Oriel',
+              city: 'Islamabad',
+              currentBid: 7800000,
+              bidCount: 32,
+              endsAt: new Date(Date.now() + 86400000 * 1.2).toISOString(),
+              image: 'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&q=80&w=1000',
+              inspectionScore: 9.1,
+            },
+            {
+              id: 'auc-3',
+              slug: 'kia-sportage-awd-2023',
+              make: 'KIA',
+              model: 'Sportage',
+              year: 2023,
+              variant: 'AWD Panora',
+              city: 'Karachi',
+              currentBid: 6950000,
+              bidCount: 14,
+              endsAt: new Date(Date.now() + 86400000 * 4.1).toISOString(),
+              image: 'https://images.unsplash.com/photo-1550529599-73fbcc4ec436?auto=format&fit=crop&q=80&w=1000',
+              inspectionScore: 8.9,
+            },
+];
 }
 
 export default function Home() {
+  const router = useRouter();
   const [searchTerm, setSearchTerm] = useState('');
-  const [liveAuctions, setLiveAuctions] = useState<any[]>([]);
+  const [activeTab, setActiveTab] = useState<'auction' | 'direct'>('auction');
+  const [liveAuctions, setLiveAuctions] = useState<AuctionCardData[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -121,188 +117,306 @@ export default function Home() {
         const { data, error } = await supabase
           .from('auctions')
           .select(`
-            *,
+            id,
+            current_highest_bid,
+            bid_count,
+            ends_at,
+            reserve_met,
             listings!inner (
+              id,
               year,
               variant,
               city,
               slug,
+              images,
               makes ( name ),
               models ( name )
             )
           `)
           .eq('status', 'active')
           .order('ends_at', { ascending: true })
-          .limit(4);
+          .limit(6);
 
-        if (error) throw error;
-        
-        // Transform data for the AuctionCard
-        const formatted = data.map(a => ({
-          id: a.id,
-          slug: a.listings.slug,
-          make: a.listings.makes?.name,
-          model: a.listings.models?.name,
-          year: a.listings.year,
-          variant: a.listings.variant,
-          city: a.listings.city,
-          currentBid: a.current_highest_bid,
-          bidCount: a.bid_count,
-          endsAt: a.ends_at,
-          isInspected: true, // If it's active, it was inspected
-          image: null // We'll hook up real images later
-        }));
-        
-        setLiveAuctions(formatted);
+        if (!error && data && data.length > 0) {
+          const formatted: AuctionCardData[] = data.map((a: any) => ({
+            id: a.id,
+            slug: a.listings?.slug || a.id,
+            make: a.listings?.makes?.name || 'Vehicle',
+            model: a.listings?.models?.name || '',
+            year: a.listings?.year || 2023,
+            variant: a.listings?.variant || '',
+            city: a.listings?.city || 'Lahore',
+            currentBid: a.current_highest_bid || 0,
+            bidCount: a.bid_count || 0,
+            endsAt: a.ends_at,
+            image: a.listings?.images?.[0] || null,
+            inspectionScore: 9.2,
+            reserveMet: a.reserve_met,
+          }));
+          setLiveAuctions(formatted);
+        } else {
+          setLiveAuctions(buildDemoAuctions());
+        }
       } catch (err) {
-        console.error('Failed to fetch active auctions', err);
+        console.error('Failed to fetch auctions:', err);
+        setLiveAuctions(buildDemoAuctions());
       } finally {
         setLoading(false);
       }
     };
-    
+
     fetchAuctions();
   }, []);
 
+  const lead = liveAuctions[0] ?? buildDemoAuctions()[0];
+  const heroData: HeroSceneData | null = lead
+    ? {
+        slug: lead.slug,
+        title: `${lead.year} ${lead.make ?? ''} ${lead.model ?? ''}`.trim(),
+        image:
+          lead.image ||
+          'https://images.unsplash.com/photo-1606611013016-969c19ba27bb?auto=format&fit=crop&q=80&w=1000',
+        currentBid: lead.currentBid || 0,
+        endsAt: lead.endsAt,
+        score: lead.inspectionScore ?? 9.2,
+      }
+    : null;
+
   return (
-    <div style={{ minHeight: '100vh' }}>
+    <div className="min-h-screen flex flex-col">
       {/* ===== HERO ===== */}
-      <section style={{ background: 'linear-gradient(135deg, #1b3a6b 0%, #112649 60%, #0d1f3c 100%)', color: '#fff', padding: '64px 0 80px', position: 'relative', overflow: 'hidden' }}>
-        <div style={{ position: 'absolute', top: -80, right: -80, width: 400, height: 400, borderRadius: '50%', background: 'rgba(232,97,44,.08)', pointerEvents: 'none' }} />
-        
-        <div className="container" style={{ position: 'relative' }}>
-          <div style={{ textAlign: 'center', marginBottom: 40 }}>
-            <div style={{ display: 'inline-block', background: 'rgba(232,97,44,.2)', color: '#e8612c', fontWeight: 700, fontSize: '.78rem', padding: '5px 14px', borderRadius: 999, marginBottom: 16, letterSpacing: '.06em', textTransform: 'uppercase' }}>
-              Pakistan's First Online Car Auction Marketplace
+      <section className="hero-shell relative -mt-[76px] pt-40 pb-32 text-white overflow-hidden rounded-b-[40px]">
+        <div aria-hidden className="iso-grid absolute inset-0 opacity-70" />
+        <div className="container relative z-10 mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid items-center gap-14 lg:grid-cols-[1.05fr_1fr]">
+            {/* copy + search */}
+            <div className="space-y-6">
+              <span className="chip-3d" style={{ color: '#c2410c' }}>
+                <Sparkles className="w-3.5 h-3.5" /> Pakistan&apos;s #1 digital car auction marketplace
+              </span>
+
+              <h1 className="section-heading text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-[1.05]">
+                Bid with confidence.
+                <br />
+                <span className="bg-gradient-to-r from-orange-400 to-amber-300 bg-clip-text text-transparent">
+                  Every car 200-pt verified.
+                </span>
+              </h1>
+
+              <p className="text-base sm:text-lg text-slate-300 max-w-xl leading-relaxed">
+                Skip unverified classifieds. Buy and sell through transparent 14-day live bidding backed by certified
+                Autofy inspection reports.
+              </p>
+
+              <div className="glass rounded-3xl p-3 max-w-xl">
+                <div className="flex gap-1 mb-3 p-1 rounded-xl bg-black/25 shadow-[inset_0_2px_4px_rgba(0,0,0,.35)]" role="tablist">
+                  {([
+                    ['auction', Gavel, 'Live Auctions'],
+                    ['direct', Car, 'Buy-Now Cars'],
+                  ] as const).map(([key, Icon, label]) => (
+                    <button
+                      key={key}
+                      role="tab"
+                      aria-selected={activeTab === key}
+                      onClick={() => setActiveTab(key)}
+                      className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-xs font-bold transition-all ${
+                        activeTab === key
+                          ? 'bg-orange-500 text-white shadow-[0_2px_0_#a63e12]'
+                          : 'text-slate-300 hover:text-white'
+                      }`}
+                    >
+                      <Icon className="w-3.5 h-3.5" />
+                      {label}
+                    </button>
+                  ))}
+                </div>
+
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const target = activeTab === 'auction' ? '/auctions' : '/cars';
+                    router.push(`${target}?search=${encodeURIComponent(searchTerm)}`);
+                  }}
+                  className="flex flex-col sm:flex-row gap-2"
+                >
+                  <div className="relative flex-1">
+                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
+                    <input
+                      type="text"
+                      aria-label="Search make, model or city"
+                      placeholder="Civic RS, Corolla, Lahore..."
+                      value={searchTerm}
+                      onChange={(e) => setSearchTerm(e.target.value)}
+                      className="form-input !bg-white !pl-12 !py-3.5 font-medium"
+                    />
+                  </div>
+                  <button type="submit" className="btn-3d btn-3d-orange btn-3d-lg whitespace-nowrap">
+                    Search <ArrowRight className="w-4 h-4" />
+                  </button>
+                </form>
+
+                <div className="flex items-center gap-2 mt-3 px-1 flex-wrap text-xs text-slate-300">
+                  <span className="text-slate-400 font-semibold">Popular:</span>
+                  {['Civic RS', 'Corolla Altis', 'Sportage', 'Yaris', 'Alto VXL'].map((keyword) => (
+                    <Link
+                      key={keyword}
+                      href={`/auctions?search=${encodeURIComponent(keyword)}`}
+                      className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 transition"
+                    >
+                      {keyword}
+                    </Link>
+                  ))}
+                </div>
+              </div>
             </div>
-            <h1 style={{ fontSize: 'clamp(2.2rem, 5vw, 3.8rem)', fontWeight: 800, lineHeight: 1.15, marginBottom: 16 }}>
-              Transparent Bidding.<br /> <span style={{ color: '#e8612c' }}>Verified Cars.</span>
-            </h1>
-            <p style={{ fontSize: '1.1rem', color: 'rgba(255,255,255,.75)', maxWidth: 600, margin: '0 auto' }}>
-              Replace unreliable classified ads with our 14-day live auction platform, fully backed by Autofy's 200+ point inspection.
+
+            {/* 2.5D scene */}
+            <div className="hidden md:block">{heroData && <HeroScene data={heroData} />}</div>
+          </div>
+        </div>
+      </section>
+
+      {/* ===== METRICS: slabs overlapping the hero edge ===== */}
+      <section className="relative z-20 -mt-14">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            {KEY_METRICS.map((metric, i) => {
+              const Icon = metric.icon;
+              return (
+                <div key={i} className="slab p-5 flex items-center gap-4" style={{ translate: `0 ${i % 2 ? 8 : 0}px` }}>
+                  <div className="w-12 h-12 shrink-0 rounded-2xl bg-[#14305c] text-orange-400 flex items-center justify-center shadow-[0_4px_0_#050e1d]">
+                    <Icon className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <div className="font-display text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">{metric.value}</div>
+                    <div className="text-xs font-semibold text-slate-500">{metric.label}</div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* ===== LIVE AUCTIONS ===== */}
+      <section className="py-20">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
+            <div>
+              <div className="flex items-center gap-2 text-orange-600 font-extrabold text-xs tracking-wider uppercase mb-1">
+                <span className="w-2.5 h-2.5 rounded-full bg-orange-600 animate-ping inline-block" />
+                Closing soon
+              </div>
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Featured live auctions</h2>
+              <p className="text-sm text-slate-500 mt-1">
+                Verified vehicles with certified Autofy reports. Highest bidder takes the keys.
+              </p>
+            </div>
+            <Link href="/auctions" className="btn-3d btn-3d-white self-start md:self-auto">
+              Explore all auctions <ChevronRight className="w-4 h-4" />
+            </Link>
+          </div>
+
+          {loading ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" aria-busy>
+              {[0, 1, 2].map((n) => (
+                <CardSkeleton key={n} />
+              ))}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {liveAuctions.map((auction) => (
+                <AuctionCard key={auction.id} auction={auction} />
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* ===== HOW IT WORKS: stepped path ===== */}
+      <section className="py-20 bg-white/60 iso-grid-light border-y border-white">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center max-w-2xl mx-auto mb-16">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">How CarMandi works</h2>
+            <p className="text-sm text-slate-500 mt-2">
+              A transparent, safe process that gives buyers clarity and sellers full market value.
             </p>
           </div>
 
-          <div style={{ maxWidth: 680, margin: '0 auto' }}>
-            <div style={{ display: 'flex', gap: 10, background: 'rgba(255,255,255,.12)', backdropFilter: 'blur(10px)', borderRadius: 14, padding: 8 }}>
-              <input
-                type="text"
-                placeholder="Search by make, model, or keyword..."
-                value={searchTerm}
-                onChange={e => setSearchTerm(e.target.value)}
-                style={{ flex: 1, background: '#fff', border: 'none', borderRadius: 9, padding: '16px 20px', fontSize: '1rem', color: '#111827', outline: 'none' }}
-              />
-              <Link href={`/auctions?search=${encodeURIComponent(searchTerm)}`} className="btn-orange" style={{ padding: '16px 32px', borderRadius: 9, fontSize: '1rem', fontWeight: 700 }}>
-                Search Auctions
-              </Link>
-            </div>
-            
-            <div style={{ display: 'flex', gap: 12, marginTop: 20, flexWrap: 'wrap', justifyContent: 'center' }}>
-              <span style={{ color: 'rgba(255,255,255,.6)', fontSize: '.85rem', alignSelf: 'center' }}>Popular:</span>
-              {['Civic', 'Corolla', 'Sportage', 'Alto'].map(q => (
-                <Link key={q} href={`/auctions?search=${encodeURIComponent(q)}`} style={{ background: 'rgba(255,255,255,.12)', color: 'rgba(255,255,255,.9)', fontSize: '.85rem', padding: '4px 12px', borderRadius: 999, transition: 'background .2s', textDecoration: 'none' }}>
-                  {q}
-                </Link>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ===== STATS ===== */}
-      <section style={{ background: '#e8612c' }}>
-        <div className="container" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', padding: '24px 1.5rem' }}>
-          {STATS.map((s, i) => (
-            <div key={i} style={{ textAlign: 'center', color: '#fff', borderRight: i < 3 ? '1px solid rgba(255,255,255,.3)' : 'none' }}>
-              <div style={{ fontWeight: 800, fontSize: 'clamp(1.2rem, 3vw, 1.8rem)' }}>{s.value}</div>
-              <div style={{ fontSize: '.8rem', opacity: .9, fontWeight: 500 }}>{s.label}</div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* ===== FEATURED LIVE AUCTIONS ===== */}
-      <section style={{ padding: '64px 0', background: '#f9fafb' }}>
-        <div className="container">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 32 }}>
-            <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-                <span style={{ display: 'inline-block', width: 12, height: 12, borderRadius: '50%', background: '#e8612c', animation: 'pulse 2s infinite' }} />
-                <h2 style={{ fontWeight: 800, fontSize: '1.75rem', color: '#111827' }}>Live Auctions</h2>
-              </div>
-              <p style={{ color: '#6b7280', fontSize: '.9rem' }}>Bid on verified vehicles before time runs out</p>
-            </div>
-            <Link href="/auctions" className="btn-outline">View All Auctions</Link>
-          </div>
-
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: 24 }}>
-            {loading ? (
-              <div style={{ gridColumn: '1 / -1', textAlign: 'center', padding: 40, color: '#6b7280' }}>Loading live auctions...</div>
-            ) : liveAuctions.length === 0 ? (
-              <div style={{ gridColumn: '1 / -1', textAlign: 'center', padding: 40, color: '#6b7280', background: '#fff', borderRadius: 16 }}>
-                No active auctions at the moment. Check back soon!
-              </div>
-            ) : (
-              liveAuctions.map(auction => (
-                <AuctionCard key={auction.id} auction={auction} />
-              ))
-            )}
-          </div>
-        </div>
-      </section>
-
-      {/* ===== BRAND GRID ===== */}
-      <section style={{ padding: '64px 0', background: '#fff' }}>
-        <div className="container">
-          <h2 style={{ fontWeight: 800, fontSize: '1.75rem', color: '#111827', marginBottom: 32, textAlign: 'center' }}>Browse by Make</h2>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(130px, 1fr))', gap: 16 }}>
-            {BRANDS.map(b => (
-              <Link key={b.name} href={`/auctions/${b.name.toLowerCase()}-cars-for-sale`} style={{
-                background: '#fff', borderRadius: 16, padding: '24px 12px', textAlign: 'center',
-                boxShadow: '0 2px 10px rgba(0,0,0,.04)', border: '1px solid #e5e7eb',
-                transition: 'all .2s', display: 'block', textDecoration: 'none',
-              }}
-                onMouseEnter={e => { (e.currentTarget as HTMLElement).style.borderColor = '#1b3a6b'; (e.currentTarget as HTMLElement).style.transform = 'translateY(-4px)'; (e.currentTarget as HTMLElement).style.boxShadow = '0 10px 25px rgba(0,0,0,.08)'; }}
-                onMouseLeave={e => { (e.currentTarget as HTMLElement).style.borderColor = '#e5e7eb'; (e.currentTarget as HTMLElement).style.transform = 'none'; (e.currentTarget as HTMLElement).style.boxShadow = '0 2px 10px rgba(0,0,0,.04)'; }}
-              >
-                <div style={{ height: 48, marginBottom: 16, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <img src={b.logo} alt={`${b.name} logo`} style={{ maxHeight: '100%', maxWidth: '80%', objectFit: 'contain' }} />
+          <div className="relative grid grid-cols-1 md:grid-cols-4 gap-8">
+            <div aria-hidden className="hidden md:block absolute top-9 left-[12%] right-[12%] border-t-2 border-dashed border-slate-300" />
+            {[
+              { step: '01', title: 'List your car', desc: 'Enter details, set a reserve price and request inspection in 2 minutes.', icon: Car },
+              { step: '02', title: 'Autofy 200-pt check', desc: 'Certified inspectors evaluate engine, body, suspension and roadworthiness.', icon: ShieldCheck },
+              { step: '03', title: '14-day live auction', desc: 'Verified buyers compete in an open bidding room with real-time countdowns.', icon: Gavel },
+              { step: '04', title: 'Safe handover', desc: 'Secure payment and delivery handled with zero broker hassle.', icon: CheckCircle2 },
+            ].map((st, idx) => {
+              const Icon = st.icon;
+              return (
+                <div key={st.step} className="relative text-center" style={{ translate: `0 ${idx * 10}px` }}>
+                  <div className="relative mx-auto mb-5 w-[4.5rem] h-[4.5rem] rounded-3xl bg-[#14305c] text-orange-400 flex items-center justify-center shadow-[0_6px_0_#050e1d,0_16px_28px_rgba(10,26,51,.3)]">
+                    <Icon className="w-8 h-8" />
+                    <span className="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-orange-500 text-white text-[11px] font-extrabold flex items-center justify-center shadow-[0_2px_0_#a63e12]">
+                      {st.step}
+                    </span>
+                  </div>
+                  <h3 className="text-base font-extrabold text-slate-900 mb-1.5">{st.title}</h3>
+                  <p className="text-xs text-slate-500 leading-relaxed max-w-[15rem] mx-auto">{st.desc}</p>
                 </div>
-                <div style={{ fontWeight: 700, fontSize: '.9rem', color: '#374151' }}>{b.name}</div>
-              </Link>
-            ))}
+              );
+            })}
           </div>
         </div>
       </section>
 
-      {/* ===== PRICE RANGES ===== */}
-      <section style={{ padding: '64px 0', background: '#f9fafb' }}>
-        <div className="container">
-          <h2 style={{ fontWeight: 800, fontSize: '1.75rem', color: '#111827', marginBottom: 32, textAlign: 'center' }}>Browse by Price</h2>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 16 }}>
-            {PRICE_RANGES.map((range, i) => (
-              <Link key={i} href={`/auctions?min_price=${range.min}&max_price=${range.max}`} style={{
-                background: '#fff', borderRadius: 12, padding: '24px', textAlign: 'center',
-                border: '1px solid #e5e7eb', textDecoration: 'none', transition: 'border-color .2s'
-              }}
-                onMouseEnter={e => (e.currentTarget as HTMLElement).style.borderColor = '#e8612c'}
-                onMouseLeave={e => (e.currentTarget as HTMLElement).style.borderColor = '#e5e7eb'}
+      {/* ===== BRANDS ===== */}
+      <section className="py-20">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="mb-8">
+            <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight">Browse by brand</h2>
+            <p className="text-xs text-slate-500">Popular makes available across Pakistan</p>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-4">
+            {BRANDS.map((b) => (
+              <Link
+                key={b.name}
+                href={`/auctions?make=${encodeURIComponent(b.name)}`}
+                className="group slab slab-hover flex flex-col items-center justify-center p-5 text-center"
               >
-                <div style={{ fontWeight: 800, fontSize: '1.1rem', color: '#1b3a6b' }}>{range.label}</div>
-                <div style={{ fontSize: '.8rem', color: '#6b7280', marginTop: 8 }}>View Auctions →</div>
+                <div className="h-10 w-full flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={b.logo} alt="" className="max-h-8 max-w-[70%] object-contain" loading="lazy" />
+                </div>
+                <span className="text-xs font-bold text-slate-800">{b.name}</span>
+                <span className="text-[10px] text-slate-400 mt-0.5">{b.count}</span>
               </Link>
             ))}
           </div>
         </div>
       </section>
 
-      <style dangerouslySetInnerHTML={{__html: `
-        @keyframes pulse {
-          0% { box-shadow: 0 0 0 0 rgba(232, 97, 44, 0.4); }
-          70% { box-shadow: 0 0 0 10px rgba(232, 97, 44, 0); }
-          100% { box-shadow: 0 0 0 0 rgba(232, 97, 44, 0); }
-        }
-      `}} />
+      {/* ===== BUDGET: staircase ===== */}
+      <section className="pb-24">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 className="text-lg font-extrabold text-slate-900 mb-8 text-center">Find vehicles within your budget</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:items-end">
+            {PRICE_RANGES.map((r, i) => (
+              <Link
+                key={r.label}
+                href={`/auctions?min_price=${r.min}&max_price=${r.max}`}
+                className="group slab slab-hover flex items-center justify-between p-5"
+                style={{ minHeight: `${5 + i * 1.25}rem` }}
+              >
+                <div>
+                  <div className="font-display font-extrabold text-slate-900 group-hover:text-orange-600 transition">{r.label}</div>
+                  <div className="text-[11px] text-slate-500">View active auctions</div>
+                </div>
+                <ArrowRight className="w-5 h-5 text-slate-400 group-hover:text-orange-600 group-hover:translate-x-1 transition-all" />
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

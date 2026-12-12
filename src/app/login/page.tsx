@@ -3,164 +3,247 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { AuthShell } from '@/components/ui/AuthShell';
 import { useAuth } from '@/lib/authContext';
+import { Car, Mail, Lock, Phone, ArrowRight, Eye, EyeOff, Sparkles } from 'lucide-react';
 
 export default function LoginPage() {
+  const [tab, setTab] = useState<'email' | 'phone'>('email');
+  
+  // Email states
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+
+  // Phone states
   const [phone, setPhone] = useState('');
   const [otp, setOtp] = useState('');
-  const [step, setStep] = useState<'phone' | 'otp'>('phone');
-  
+  const [otpSent, setOtpSent] = useState(false);
+
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const [mounted, setMounted] = useState(false);
-  
-  const { user, sendPhoneOtp, verifyPhoneOtp } = useAuth();
+
+  const { user, signIn, sendPhoneOtp, verifyPhoneOtp } = useAuth();
   const router = useRouter();
 
   useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  // Redirect if already logged in
-  useEffect(() => {
-    if (mounted && user) {
+    if (user) {
       router.push('/dashboard');
     }
-  }, [user, router, mounted]);
+  }, [user, router]);
 
-  const handleSendOtp = async (e: React.FormEvent) => {
+  const handleEmailSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
     setLoading(true);
 
     try {
-      // In a real implementation with Supabase + Twilio:
-      await sendPhoneOtp(phone);
-      setStep('otp');
+      await signIn(email, password);
+      router.push('/dashboard');
     } catch (err: any) {
-      setError(err.message || 'Failed to send OTP. Please check the phone number.');
+      setError(err.message || 'Invalid email or password');
     } finally {
       setLoading(false);
     }
   };
 
-  const handleVerifyOtp = async (e: React.FormEvent) => {
+  const handlePhoneSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
     setLoading(true);
 
     try {
-      await verifyPhoneOtp(phone, otp);
-      router.push('/dashboard');
+      if (!otpSent) {
+        await sendPhoneOtp(phone);
+        setOtpSent(true);
+      } else {
+        await verifyPhoneOtp(phone, otp);
+        router.push('/dashboard');
+      }
     } catch (err: any) {
-      setError(err.message || 'Invalid OTP code. Please try again.');
+      setError(err.message || 'Phone verification failed');
     } finally {
       setLoading(false);
     }
   };
 
-  if (!mounted) {
-    return (
-      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#f5f7fa' }}>
-        <div className="spinner" />
-      </div>
-    );
-  }
+  const fillDemoAccount = () => {
+    setEmail('buyer@example.com');
+    setPassword('Password@123');
+  };
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#f5f7fa', padding: '2rem 1rem' }}>
-      <div style={{ background: '#fff', width: '100%', maxWidth: 420, borderRadius: 16, boxShadow: '0 4px 20px rgba(0,0,0,.08)', overflow: 'hidden' }}>
-        {/* Header */}
-        <div style={{ background: '#1b3a6b', padding: '24px', textAlign: 'center' }}>
-          <Link href="/" style={{ display: 'inline-flex', alignItems: 'center', gap: 10, textDecoration: 'none' }}>
-            <div style={{ width: 32, height: 32, background: '#e8612c', borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <svg width="18" height="12" viewBox="0 0 22 16" fill="none">
-                <path d="M3 10L5.5 4H16.5L19 10" stroke="#fff" strokeWidth="1.8" strokeLinecap="round"/>
-                <rect x="1" y="10" width="20" height="4" rx="2" fill="#fff"/>
-                <circle cx="5" cy="14" r="1.5" fill="#e8612c"/>
-                <circle cx="17" cy="14" r="1.5" fill="#e8612c"/>
-              </svg>
-            </div>
-            <span style={{ color: '#fff', fontWeight: 800, fontSize: '1.25rem' }}>CarMandi</span>
-          </Link>
-          <p style={{ color: 'rgba(255,255,255,.8)', fontSize: '.85rem', marginTop: 8 }}>Sign in to buy or sell your car</p>
-        </div>
+    <AuthShell>
+          
+          {/* Brand header */}
+          <div className="text-center space-y-2">
+            <Link href="/" className="inline-flex items-center gap-2">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#e8612c] to-amber-500 flex items-center justify-center text-white shadow-md">
+                <Car className="w-6 h-6 stroke-[2.2]" />
+              </div>
+              <span className="text-2xl font-black text-slate-900 tracking-tight">CarMandi</span>
+            </Link>
+            <h1 className="text-xl font-black text-slate-900">Welcome Back</h1>
+            <p className="text-xs text-slate-500">Sign in to participate in auctions and manage your garage</p>
+          </div>
 
-        {/* Form */}
-        <div style={{ padding: '32px 24px' }}>
+          {/* Method Tabs */}
+          <div className="flex well p-1">
+            <button
+              type="button"
+              onClick={() => { setTab('email'); setError(''); }}
+              className={`flex-1 py-2 rounded-lg text-xs font-bold transition ${
+                tab === 'email' ? 'bg-white text-slate-900 shadow-[0_2px_0_#cdd7e8]' : 'text-slate-500 hover:text-slate-900'
+              }`}
+            >
+              Email & Password
+            </button>
+            <button
+              type="button"
+              onClick={() => { setTab('phone'); setError(''); }}
+              className={`flex-1 py-2 rounded-lg text-xs font-bold transition ${
+                tab === 'phone' ? 'bg-white text-slate-900 shadow-[0_2px_0_#cdd7e8]' : 'text-slate-500 hover:text-slate-900'
+              }`}
+            >
+              Phone SMS OTP
+            </button>
+          </div>
+
           {error && (
-            <div style={{ background: '#fef2f2', border: '1px solid #fecaca', color: '#dc2626', padding: '12px 16px', borderRadius: 8, fontSize: '.85rem', fontWeight: 600, marginBottom: 20 }}>
+            <div className="p-3.5 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 text-xs font-bold">
               {error}
             </div>
           )}
 
-          {step === 'phone' ? (
-            <form onSubmit={handleSendOtp} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          {tab === 'email' ? (
+            <form onSubmit={handleEmailSubmit} className="space-y-4">
               <div>
-                <label style={{ display: 'block', fontSize: '.85rem', fontWeight: 600, color: '#374151', marginBottom: 6 }}>Phone Number</label>
-                <input
-                  type="tel"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  required
-                  className="form-input"
-                  placeholder="+92 300 1234567"
-                />
-                <p style={{ fontSize: '.75rem', color: '#6b7280', marginTop: 6 }}>Format: +92 followed by your 10-digit number</p>
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">Email Address</label>
+                <div className="relative">
+                  <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                  <input
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    required
+                    placeholder="user@example.com"
+                    className="form-input !pl-10 font-bold"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">Password</label>
+                <div className="relative">
+                  <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
+                    placeholder="••••••••••••"
+                    className="form-input !pl-10 !pr-10 font-bold"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                  >
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
               </div>
 
               <button
                 type="submit"
                 disabled={loading}
-                className="btn-primary"
-                style={{ width: '100%', marginTop: 8, padding: 12, background: '#1b3a6b', opacity: loading ? 0.7 : 1 }}
+                className="btn-3d btn-3d-orange w-full"
               >
-                {loading ? 'Sending OTP...' : 'Send OTP'}
+                {loading ? (
+                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                ) : (
+                  <>
+                    <span>Sign In</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </>
+                )}
               </button>
             </form>
           ) : (
-            <form onSubmit={handleVerifyOtp} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-              <div style={{ textAlign: 'center', marginBottom: 8 }}>
-                <p style={{ fontSize: '.9rem', color: '#4b5563' }}>Enter the 6-digit code sent to</p>
-                <p style={{ fontSize: '1rem', fontWeight: 700, color: '#111827' }}>{phone}</p>
-                <button type="button" onClick={() => setStep('phone')} style={{ color: '#e8612c', fontSize: '.85rem', fontWeight: 600, marginTop: 4, textDecoration: 'underline' }}>
-                  Change phone number
-                </button>
-              </div>
-
-              <div>
-                <label style={{ display: 'block', fontSize: '.85rem', fontWeight: 600, color: '#374151', marginBottom: 6 }}>OTP Code</label>
-                <input
-                  type="text"
-                  value={otp}
-                  onChange={(e) => setOtp(e.target.value)}
-                  required
-                  maxLength={6}
-                  className="form-input"
-                  placeholder="123456"
-                  style={{ textAlign: 'center', letterSpacing: '0.25em', fontSize: '1.2rem', fontWeight: 700 }}
-                />
-              </div>
+            <form onSubmit={handlePhoneSubmit} className="space-y-4">
+              {!otpSent ? (
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1.5">Phone Number</label>
+                  <div className="relative">
+                    <Phone className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                    <input
+                      type="tel"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      required
+                      placeholder="+92 300 1234567"
+                      className="form-input !pl-10 font-bold"
+                    />
+                  </div>
+                </div>
+              ) : (
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1.5">6-Digit Code</label>
+                  <input
+                    type="text"
+                    value={otp}
+                    onChange={(e) => setOtp(e.target.value)}
+                    required
+                    maxLength={6}
+                    placeholder="123456"
+                    className="form-input !text-center !text-lg !tracking-widest font-bold"
+                  />
+                </div>
+              )}
 
               <button
                 type="submit"
                 disabled={loading}
-                className="btn-primary"
-                style={{ width: '100%', marginTop: 8, padding: 12, background: '#1b3a6b', opacity: loading ? 0.7 : 1 }}
+                className="btn-3d btn-3d-orange w-full"
               >
-                {loading ? 'Verifying...' : 'Verify & Sign In'}
+                {loading ? (
+                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                ) : (
+                  <span>{!otpSent ? 'Send Verification Code' : 'Verify & Sign In'}</span>
+                )}
               </button>
             </form>
           )}
 
-          <p style={{ textAlign: 'center', marginTop: 24, fontSize: '.9rem', color: '#4b5563' }}>
-            Don't have an account?{' '}
-            <Link href="/signup" style={{ color: '#e8612c', fontWeight: 600, textDecoration: 'none' }}>
-              Sign up here
-            </Link>
-          </p>
-        </div>
-      </div>
-    </div>
+          {/* Demo account quick fill */}
+          {process.env.NODE_ENV !== 'production' && (
+          <div className="text-center pt-2">
+            <button
+              type="button"
+              onClick={fillDemoAccount}
+              className="inline-flex items-center gap-1.5 text-[11px] font-bold text-orange-600 hover:text-orange-700"
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>Autofill Sample User Account</span>
+            </button>
+          </div>
+          )}
+
+          <div className="text-center pt-2 border-t border-slate-100 text-xs text-slate-500 space-y-1">
+            <p>
+              Don&apos;t have an account?{' '}
+              <Link href="/signup" className="font-bold text-orange-600 hover:underline">
+                Create Account
+              </Link>
+            </p>
+            <p>
+              Platform Administrator?{' '}
+              <Link href="/admin-login" className="font-bold text-slate-800 hover:underline">
+                Admin Sign In
+              </Link>
+            </p>
+          </div>
+
+    </AuthShell>
   );
 }

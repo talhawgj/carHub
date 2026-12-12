@@ -1,96 +1,100 @@
 'use client';
-import Link from 'next/link';
 
-const footerLinks = {
-  Browse: [
-    { href: '/cars', label: 'All Vehicles' },
-    { href: '/cars?condition=new', label: 'New Cars' },
-    { href: '/cars?condition=used', label: 'Used Cars' },
-    { href: '/cars?category=sedan', label: 'Sedans' },
-    { href: '/cars?category=suv', label: 'SUVs' },
+import Link from 'next/link';
+import { Car, ShieldCheck, Gavel, Scale, Heart, Phone, Mail, MapPin } from 'lucide-react';
+
+const footerNav = {
+  Auctions: [
+    { href: '/auctions', label: 'All Live Auctions' },
+    { href: '/auctions?sortBy=ending_soon', label: 'Ending Soonest' },
+    { href: '/sell-your-car', label: 'List Your Vehicle' },
+    { href: '/car-inspection', label: 'Autofy 200-Pt Inspection' },
   ],
-  Company: [
-    { href: '/contact', label: 'Contact Us' },
-    { href: '/compare', label: 'Compare Cars' },
-    { href: '/wishlist', label: 'Saved Cars' },
+  Marketplace: [
+    { href: '/cars', label: 'Browse Classifieds' },
+    { href: '/cars?condition=new', label: 'New Vehicles' },
+    { href: '/cars?condition=used', label: 'Certified Used' },
+    { href: '/compare', label: 'Vehicle Comparison' },
+    { href: '/wishlist', label: 'Saved Vehicles' },
+  ],
+  Account: [
+    { href: '/login', label: 'Buyer & Seller Sign In' },
+    { href: '/signup', label: 'Create Account' },
+    { href: '/dashboard', label: 'My Garage & Dashboard' },
+    { href: '/admin-login', label: 'Admin Portal' },
   ],
 };
 
 export default function Footer() {
   return (
-    <>
-      <style>{`
-        .footer-link { color: rgba(255,255,255,.65); font-size:.85rem; transition:color .15s; }
-        .footer-link:hover { color: #e8612c; }
-        .footer-social { width:34px;height:34px;background:rgba(255,255,255,.1);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.9rem;transition:background .2s;text-decoration:none; }
-        .footer-social:hover { background:rgba(232,97,44,.4); }
-      `}</style>
-      <footer style={{ background: '#0d2140', color: 'rgba(255,255,255,.7)' }}>
-        <div className="container" style={{ padding: '48px 1.5rem 0' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '2rem', paddingBottom: '2.5rem', borderBottom: '1px solid rgba(255,255,255,.1)' }}>
-            {/* Brand */}
-            <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
-                <div style={{ width: 36, height: 36, background: '#e8612c', borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <svg width="20" height="14" viewBox="0 0 22 16" fill="none">
-                    <path d="M3 10L5.5 4H16.5L19 10" stroke="#fff" strokeWidth="1.8" strokeLinecap="round"/>
-                    <rect x="1" y="10" width="20" height="4" rx="2" fill="#fff"/>
-                    <circle cx="5" cy="14" r="1.5" fill="#e8612c"/>
-                    <circle cx="17" cy="14" r="1.5" fill="#e8612c"/>
-                  </svg>
-                </div>
-                <span style={{ color: '#fff', fontWeight: 800, fontSize: '1rem' }}>Chaudhary Motors</span>
+    <footer className="relative bg-[#0a1a33] text-slate-400 mt-8 pt-16 pb-12 text-xs rounded-t-[32px] shadow-[0_-6px_0_#14305c,0_-24px_48px_rgba(10,26,51,.25)] overflow-hidden">
+      <div aria-hidden className="iso-grid absolute inset-0 opacity-60 pointer-events-none" />
+      <div className="container relative mx-auto px-4 sm:px-6 lg:px-8">
+        
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 pb-12 border-b border-white/10">
+          
+          {/* Brand Info (2 cols) */}
+          <div className="lg:col-span-2 space-y-4">
+            <Link href="/" className="flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-orange-500 to-amber-500 flex items-center justify-center text-white shadow-[0_3px_0_#a63e12]">
+                <Car className="w-5 h-5 stroke-[2.2]" />
               </div>
-              <p style={{ fontSize: '.85rem', lineHeight: 1.7 }}>Pakistan&apos;s trusted car marketplace. Find your perfect vehicle with ease.</p>
-              <div style={{ display: 'flex', gap: 10, marginTop: 16 }}>
-                {['📘', '📸', '🐦'].map((icon, i) => (
-                  <a key={i} href="#" className="footer-social">{icon}</a>
-                ))}
-              </div>
-            </div>
+              <span className="font-display text-xl font-extrabold text-white tracking-tight">CarMandi</span>
+            </Link>
 
-            {/* Link columns */}
-            {Object.entries(footerLinks).map(([title, links]) => (
-              <div key={title}>
-                <h4 style={{ color: '#fff', fontWeight: 700, fontSize: '.9rem', marginBottom: 14, textTransform: 'uppercase', letterSpacing: '.06em' }}>{title}</h4>
-                <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 8 }}>
-                  {links.map(l => (
-                    <li key={l.href}>
-                      <Link href={l.href} className="footer-link">{l.label}</Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
+            <p className="text-slate-400 max-w-sm leading-relaxed">
+              Pakistan&apos;s premier digital car auction marketplace. Live 14-day transparent bidding, certified Autofy 200+ point inspection reports, and secure handover.
+            </p>
 
-            {/* Contact */}
-            <div>
-              <h4 style={{ color: '#fff', fontWeight: 700, fontSize: '.9rem', marginBottom: 14, textTransform: 'uppercase', letterSpacing: '.06em' }}>Contact</h4>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 10, fontSize: '.85rem' }}>
-                <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
-                  <span>📍</span><span>Lahore, Punjab, Pakistan</span>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <span>📞</span>
-                  <a href="tel:+923001234567" className="footer-link">+92 300 1234567</a>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <span>✉️</span>
-                  <a href="mailto:info@chaudharymotors.pk" className="footer-link" style={{ fontSize: '.8rem' }}>info@chaudharymotors.pk</a>
-                </div>
-              </div>
+            <div className="flex items-center gap-3 pt-2">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 font-bold border border-emerald-500/20 text-[11px]">
+                <ShieldCheck className="w-3.5 h-3.5" />
+                <span>Autofy Verified Partner</span>
+              </span>
             </div>
           </div>
 
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', justifyContent: 'space-between', alignItems: 'center', padding: '1.25rem 0', fontSize: '.8rem' }}>
-            <p>© 2026 Chaudhary Motors. All rights reserved.</p>
-            <div style={{ display: 'flex', gap: '1.5rem' }}>
-              <a href="#" className="footer-link">Privacy Policy</a>
-              <a href="#" className="footer-link">Terms of Service</a>
+          {/* Links Columns */}
+          {Object.entries(footerNav).map(([category, links]) => (
+            <div key={category} className="space-y-3">
+              <h4 className="text-xs font-black uppercase tracking-wider text-white">
+                {category}
+              </h4>
+              <ul className="space-y-2">
+                {links.map((link) => (
+                  <li key={link.href}>
+                    <Link
+                      href={link.href}
+                      className="hover:text-orange-400 transition-colors"
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </div>
+          ))}
+
+        </div>
+
+        {/* Bottom Bar */}
+        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px]">
+          <p>© {new Date().getFullYear()} CarMandi. All rights reserved.</p>
+
+          <div className="flex items-center gap-6">
+            <Link href="/contact" className="hover:text-white transition">
+              Help & Contact
+            </Link>
+            <Link href="/contact" className="hover:text-white transition">
+              Terms of Auction
+            </Link>
+            <Link href="/contact" className="hover:text-white transition">
+              Privacy Policy
+            </Link>
           </div>
         </div>
-      </footer>
-    </>
+
+      </div>
+    </footer>
   );
 }

@@ -1,67 +1,53 @@
 'use server';
 
-import { createClient } from '@supabase/supabase-js';
 import { revalidatePath } from 'next/cache';
+import { createServerSupabaseClient } from '@/lib/supabaseServer';
+import { getErrorMessage, requireRole } from '@/lib/server-auth';
+import { z } from 'zod';
+
+const publishSchema = z.object({
+  inspectionId: z.string().uuid(),
+  listingId: z.string().uuid(),
+  score: z.number().min(0).max(100),
+  durationDays: z.number().int().min(1).max(30),
+  photoUrls: z.array(z.string().url()),
+});
 
 export async function publishAuction(
-  inspectionId: string, 
-  listingId: string, 
-  score: number, 
+  inspectionId: string,
+  listingId: string,
+  score: number,
   durationDays: number,
   photoUrls: string[]
 ) {
   try {
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
-    const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ''; // Should ideally use service_role here since admins perform this
-    const supabase = createClient(supabaseUrl, supabaseKey);
+    await requireRole(['admin', 'inspector']);
+    const input = publishSchema.parse({ inspectionId, listingId, score, durationDays, photoUrls });
+    const supabase = await createServerSupabaseClient();
 
-    // 1. Update Inspection Status
-    const { error: inspError } = await supabase
-      .from('inspections')
-      .update({ 
-        status: 'completed', 
-        completed_at: new Date().toISOString(),
-        // We'd normally save the score and photos here or in related tables,
-        // but for MVP we will just save the photos to the inspection record if we had a field,
-        // or we just assume they are attached to the listing.
-      })
-      .eq('id', inspectionId);
-    
-    if (inspError) throw new Error(`Inspection Error: ${inspError.message}`);
+    const { data: rpcData, error: rpcError } = await supabase.rpc(
+      'publish_inspection_and_auction',
+      {
+        p_inspection_id: input.inspectionId,
+        p_listing_id: input.listingId,
+        p_score: input.score,
+        p_duration_days: input.durationDays,
+        p_photo_urls: input.photoUrls,
+      }
+    );
 
-    // 2. Update Listing Status
-    const { error: listError } = await supabase
-      .from('listings')
-      .update({ status: 'active' })
-      .eq('id', listingId);
-    
-    if (listError) throw new Error(`Listing Error: ${listError.message}`);
+    if (rpcError || !rpcData) {
+      throw new Error(rpcError?.message || 'Auction publication failed');
+    }
 
-    // 3. Create the Auction Record
-    const startsAt = new Date();
-    const endsAt = new Date();
-    endsAt.setDate(endsAt.getDate() + durationDays);
-
-    const { error: aucError } = await supabase
-      .from('auctions')
-      .insert({
-        listing_id: listingId,
-        starts_at: startsAt.toISOString(),
-        ends_at: endsAt.toISOString(),
-        status: 'active',
-        current_highest_bid: 0, // Gets populated when bids are placed
-        bid_count: 0
-      });
-
-    if (aucError) throw new Error(`Auction Error: ${aucError.message}`);
-
+    revalidatePath('/admin');
     revalidatePath('/admin/inspections');
-    revalidatePath('/dashboard');
     revalidatePath('/auctions');
+    revalidatePath('/dashboard');
 
-    return { success: true };
-  } catch (error: any) {
+    return { success: true, data: rpcData };
+  } catch (error: unknown) {
     console.error('Failed to publish auction:', error);
-    return { success: false, message: error.message };
+    return { success: false, message: getErrorMessage(error, 'Failed to publish auction') };
   }
 }
