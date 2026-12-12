@@ -11,7 +11,7 @@ const Ctx = createContext<ToastApi>({ toast: () => {} });
 export const useToast = () => useContext(Ctx);
 
 const STYLE: Record<Kind, { Icon: typeof Info; edge: string; color: string }> = {
-  success: { Icon: CheckCircle2, edge: '#a7f3d0', color: '#047857' },
+  success: { Icon: CheckCircle2, edge: '#a7f3d0', color: '#4ade80' },
   error: { Icon: AlertCircle, edge: '#fecdd3', color: '#be123c' },
   info: { Icon: Info, edge: '#bae6fd', color: '#0369a1' },
 };
@@ -42,7 +42,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               key={t.id}
               role={t.kind === 'error' ? 'alert' : 'status'}
               className="animate-fade-in-up flex items-start gap-3 rounded-2xl bg-white p-4 text-sm font-semibold text-slate-800"
-              style={{ boxShadow: `0 4px 0 ${edge}, 0 16px 32px rgba(10,26,51,.2)` }}
+              style={{ boxShadow: `0 4px 0 ${edge}, 0 16px 32px rgba(0,0,0,.2)` }}
             >
               <Icon className="mt-0.5 h-5 w-5 shrink-0" style={{ color }} />
               <p className="flex-1">{t.message}</p>

@@ -76,20 +76,20 @@ export default function ContactPage() {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: 20, marginBottom: 32 }}>
           <div className="slab" style={{ padding: 24, textAlign: 'center' }}>
             <div style={{ fontSize: '2rem', marginBottom: 12 }}>📞</div>
-            <h3 style={{ fontWeight: 700, fontSize: '1rem', color: '#111827', marginBottom: 8 }}>Call Us</h3>
-            <p style={{ color: '#6b7280', fontSize: '.85rem', marginBottom: 12 }}>Mon-Sat: 9am - 6pm</p>
-            <p style={{ color: '#e8612c', fontWeight: 800, fontSize: '1.2rem' }}>+92 300 1234567</p>
+            <h3 style={{ fontWeight: 700, fontSize: '1rem', color: '#f0f5f0', marginBottom: 8 }}>Call Us</h3>
+            <p style={{ color: '#9fbbb8', fontSize: '.85rem', marginBottom: 12 }}>Mon-Sat: 9am - 6pm</p>
+            <p style={{ color: '#86e0bc', fontWeight: 800, fontSize: '1.2rem' }}>+92 300 1234567</p>
           </div>
           <div className="slab" style={{ padding: 24, textAlign: 'center' }}>
             <div style={{ fontSize: '2rem', marginBottom: 12 }}>📍</div>
-            <h3 style={{ fontWeight: 700, fontSize: '1rem', color: '#111827', marginBottom: 8 }}>Visit Us</h3>
-            <p style={{ color: '#6b7280', fontSize: '.85rem', lineHeight: 1.6 }}>Chaudhary Motors Dealership<br/>Gulberg III, Lahore<br/>Pakistan</p>
+            <h3 style={{ fontWeight: 700, fontSize: '1rem', color: '#f0f5f0', marginBottom: 8 }}>Visit Us</h3>
+            <p style={{ color: '#9fbbb8', fontSize: '.85rem', lineHeight: 1.6 }}>Chaudhary Motors Dealership<br/>Gulberg III, Lahore<br/>Pakistan</p>
           </div>
           <div className="slab" style={{ padding: 24, textAlign: 'center' }}>
             <div style={{ fontSize: '2rem', marginBottom: 12 }}>✉️</div>
-            <h3 style={{ fontWeight: 700, fontSize: '1rem', color: '#111827', marginBottom: 8 }}>Email Us</h3>
-            <p style={{ color: '#6b7280', fontSize: '.85rem', marginBottom: 4 }}>General Inquiries</p>
-            <p style={{ color: '#1b3a6b', fontWeight: 700, fontSize: '.95rem' }}>info@chaudharymotors.pk</p>
+            <h3 style={{ fontWeight: 700, fontSize: '1rem', color: '#f0f5f0', marginBottom: 8 }}>Email Us</h3>
+            <p style={{ color: '#9fbbb8', fontSize: '.85rem', marginBottom: 4 }}>General Inquiries</p>
+            <p style={{ color: '#86e0bc', fontWeight: 700, fontSize: '.95rem' }}>info@chaudharymotors.pk</p>
           </div>
         </div>
 
@@ -99,31 +99,31 @@ export default function ContactPage() {
           <div style={{ display: 'flex', borderBottom: '1px solid #e5e7eb' }}>
             <button 
               onClick={() => setActiveTab('contact')}
-              style={{ flex: 1, padding: 16, fontWeight: 700, fontSize: '1rem', color: activeTab === 'contact' ? '#1b3a6b' : '#6b7280', background: activeTab === 'contact' ? '#fff' : '#f9fafb', borderBottom: activeTab === 'contact' ? '3px solid #e8612c' : '3px solid transparent' }}>
+              style={{ flex: 1, padding: 16, fontWeight: 700, fontSize: '1rem', color: activeTab === 'contact' ? '#86e0bc' : '#9fbbb8', background: activeTab === 'contact' ? '#fff' : '#0f333a', borderBottom: activeTab === 'contact' ? '3px solid #e8612c' : '3px solid transparent' }}>
               General Inquiry
             </button>
             <button 
               onClick={() => setActiveTab('sell')}
-              style={{ flex: 1, padding: 16, fontWeight: 700, fontSize: '1rem', color: activeTab === 'sell' ? '#1b3a6b' : '#6b7280', background: activeTab === 'sell' ? '#fff' : '#f9fafb', borderBottom: activeTab === 'sell' ? '3px solid #e8612c' : '3px solid transparent' }}>
+              style={{ flex: 1, padding: 16, fontWeight: 700, fontSize: '1rem', color: activeTab === 'sell' ? '#86e0bc' : '#9fbbb8', background: activeTab === 'sell' ? '#fff' : '#0f333a', borderBottom: activeTab === 'sell' ? '3px solid #e8612c' : '3px solid transparent' }}>
               Sell Your Car
             </button>
           </div>
 
           <div style={{ padding: '32px 24px' }}>
-            <h2 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#111827', marginBottom: 6 }}>
+            <h2 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#f0f5f0', marginBottom: 6 }}>
               {activeTab === 'sell' ? 'Tell us about your car' : 'Send us a message'}
             </h2>
-            <p style={{ color: '#6b7280', fontSize: '.9rem', marginBottom: 24 }}>
+            <p style={{ color: '#9fbbb8', fontSize: '.9rem', marginBottom: 24 }}>
               {activeTab === 'sell' ? 'Provide some basic details and we will evaluate your vehicle for the best price.' : 'Fill out the form below and our team will get back to you shortly.'}
             </p>
 
             {status === 'success' && (
-              <div style={{ background: '#f0fdf4', border: '1px solid #bbf7d0', color: '#16a34a', padding: 16, borderRadius: 10, fontWeight: 600, marginBottom: 20 }}>
+              <div style={{ background: '#12382f', border: '1px solid #bbf7d0', color: '#4ade80', padding: 16, borderRadius: 10, fontWeight: 600, marginBottom: 20 }}>
                 ✅ {message}
               </div>
             )}
             {status === 'error' && (
-              <div style={{ background: '#fef2f2', border: '1px solid #fecaca', color: '#dc2626', padding: 16, borderRadius: 10, fontWeight: 600, marginBottom: 20 }}>
+              <div style={{ background: '#3b1d27', border: '1px solid #fecaca', color: '#fb7185', padding: 16, borderRadius: 10, fontWeight: 600, marginBottom: 20 }}>
                 ❌ {message}
               </div>
             )}
@@ -131,34 +131,34 @@ export default function ContactPage() {
             <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: '.85rem', fontWeight: 600, color: '#374151', marginBottom: 6 }}>Full Name *</label>
+                  <label style={{ display: 'block', fontSize: '.85rem', fontWeight: 600, color: '#d0dfdc', marginBottom: 6 }}>Full Name *</label>
                   <input type="text" name="name" required value={formData.name} onChange={handleChange} className="form-input" placeholder="John Doe" />
                 </div>
                 <div>
-                  <label style={{ display: 'block', fontSize: '.85rem', fontWeight: 600, color: '#374151', marginBottom: 6 }}>Email *</label>
+                  <label style={{ display: 'block', fontSize: '.85rem', fontWeight: 600, color: '#d0dfdc', marginBottom: 6 }}>Email *</label>
                   <input type="email" name="email" required value={formData.email} onChange={handleChange} className="form-input" placeholder="john@example.com" />
                 </div>
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: '.85rem', fontWeight: 600, color: '#374151', marginBottom: 6 }}>Phone *</label>
+                  <label style={{ display: 'block', fontSize: '.85rem', fontWeight: 600, color: '#d0dfdc', marginBottom: 6 }}>Phone *</label>
                   <input type="tel" name="phone" required value={formData.phone} onChange={handleChange} className="form-input" placeholder="0300 1234567" />
                 </div>
                 <div>
-                  <label style={{ display: 'block', fontSize: '.85rem', fontWeight: 600, color: '#374151', marginBottom: 6 }}>Subject *</label>
+                  <label style={{ display: 'block', fontSize: '.85rem', fontWeight: 600, color: '#d0dfdc', marginBottom: 6 }}>Subject *</label>
                   <input type="text" name="subject" required value={formData.subject} onChange={handleChange} className="form-input" placeholder={activeTab === 'sell' ? 'e.g. 2019 Toyota Corolla' : 'How can we help?'} />
                 </div>
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '.85rem', fontWeight: 600, color: '#374151', marginBottom: 6 }}>
+                <label style={{ display: 'block', fontSize: '.85rem', fontWeight: 600, color: '#d0dfdc', marginBottom: 6 }}>
                   {activeTab === 'sell' ? 'Car Details (Mileage, Condition, etc.) *' : 'Message *'}
                 </label>
                 <textarea name="message" required rows={5} value={formData.message} onChange={handleChange} className="form-input" style={{ resize: 'vertical' }} placeholder={activeTab === 'sell' ? 'Provide more details about the car you want to sell...' : 'Write your message here...'} />
               </div>
 
-              <button type="submit" disabled={loading} className="btn-primary" style={{ marginTop: 8, padding: 14, fontSize: '1rem', width: '100%', background: '#1b3a6b' }}>
+              <button type="submit" disabled={loading} className="btn-primary" style={{ marginTop: 8, padding: 14, fontSize: '1rem', width: '100%', background: '#1d4a52' }}>
                 {loading ? 'Sending...' : 'Submit Request'}
               </button>
             </form>

@@ -50,7 +50,7 @@ export function HeroScene({ data }: { data: HeroSceneData }) {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={data.image} alt={data.title} className="h-full w-full object-cover" fetchPriority="high" />
             <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
-            <span className="absolute left-4 top-4 chip-3d" style={{ color: '#c2410c' }}>
+            <span className="absolute left-4 top-4 chip-3d" style={{ color: '#a6ecd0' }}>
               <span className="h-2 w-2 rounded-full bg-orange-500 animate-pulse" /> LIVE AUCTION
             </span>
             <div className="absolute bottom-4 left-4 right-4 text-white">
@@ -65,7 +65,7 @@ export function HeroScene({ data }: { data: HeroSceneData }) {
             <p className="flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
               <TrendingUp className="h-3 w-3 text-emerald-500" /> Current bid
             </p>
-            <p className="font-display text-xl font-extrabold text-[#14305c] tabular">
+            <p className="font-display text-xl font-extrabold text-[#f0f5f0] tabular">
               PKR {data.currentBid.toLocaleString()}
             </p>
           </div>
@@ -78,14 +78,14 @@ export function HeroScene({ data }: { data: HeroSceneData }) {
         </div>
 
         <div className="absolute -bottom-5 right-4 float-slow" style={{ translate: '0 0 110px' }}>
-          <div className="flex items-center gap-2 rounded-2xl bg-[#0a1a33] px-3 py-2 text-white shadow-[0_5px_0_#050e1d,0_24px_40px_rgba(0,0,0,.4)]">
+          <div className="flex items-center gap-2 rounded-2xl bg-[#092228] px-3 py-2 text-white shadow-[0_5px_0_#04141a,0_24px_40px_rgba(0,0,0,.4)]">
             <Gavel className="h-4 w-4 text-orange-400" />
             <AuctionTimer endsAt={data.endsAt} variant="dark" />
           </div>
         </div>
 
         <div className="absolute -bottom-6 left-2 float-med" style={{ translate: '0 0 60px' }}>
-          <span className="chip-3d" style={{ color: '#047857' }}>
+          <span className="chip-3d" style={{ color: '#4ade80' }}>
             <ShieldCheck className="h-3.5 w-3.5" /> 200-pt verified
           </span>
         </div>

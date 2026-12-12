@@ -4,6 +4,7 @@ import React from 'react';
 import { usePathname } from 'next/navigation';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
+import ScrollFX from '@/components/ui/ScrollFX';
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -15,15 +16,17 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const isAuth = ['/login', '/signup', '/admin-login'].some((r) => pathname.startsWith(r));
 
   if (isAuth) {
-    return <>{children}</>;
+    return <><ScrollFX /><div className="scroll-progress" aria-hidden />{children}</>;
   }
 
   if (isDashboardOrAdmin) {
-    return <main className="min-h-screen flex flex-col bg-slate-900 text-slate-100">{children}</main>;
+    return <><ScrollFX /><div className="scroll-progress" aria-hidden /><main className="min-h-screen flex flex-col bg-[#092228] text-[#f0f5f0]">{children}</main></>;
   }
 
   return (
     <div className="flex flex-col min-h-screen">
+      <ScrollFX />
+      <div className="scroll-progress" aria-hidden />
       <a href="#main" className="skip-link btn-3d btn-3d-orange">Skip to content</a>
       <Navbar />
       <main id="main" className="flex-1">{children}</main>

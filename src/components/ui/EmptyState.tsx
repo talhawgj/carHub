@@ -14,10 +14,10 @@ export function EmptyState({ icon: Icon, title, description, action }: EmptyStat
     <div className="slab mx-auto max-w-lg px-6 py-14 text-center">
       <div aria-hidden className="relative mx-auto mb-8 h-24 w-24" style={{ perspective: 600 }}>
         <div className="absolute inset-0" style={{ transform: 'rotateX(58deg) rotateZ(-38deg)', transformStyle: 'preserve-3d' }}>
-          <div className="absolute inset-2 rounded-2xl bg-[#e9eef6]" style={{ boxShadow: '0 8px 0 #cdd7e8' }} />
+          <div className="absolute inset-2 rounded-2xl bg-[#0b262c]" style={{ boxShadow: '0 8px 0 #cdd7e8' }} />
           <div
             className="float-slow absolute inset-2 flex items-center justify-center rounded-2xl bg-white"
-            style={{ translate: '0 0 34px', boxShadow: '0 8px 0 #cdd7e8, 0 20px 24px rgba(10,26,51,.18)' }}
+            style={{ translate: '0 0 34px', boxShadow: '0 8px 0 #cdd7e8, 0 20px 24px rgba(0,0,0,.18)' }}
           >
             <Icon className="h-9 w-9 text-orange-500" />
           </div>

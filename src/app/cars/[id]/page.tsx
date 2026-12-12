@@ -7,10 +7,10 @@ import { getSupabaseClient } from '@/lib/supabase';
 import type { Car } from '@/types';
 
 const SpecItem = ({ icon, label, value }: { icon: string; label: string; value: string }) => (
-  <div style={{ background: '#f9fafb', borderRadius: 10, padding: '14px 12px', textAlign: 'center', border: '1px solid #f3f4f6' }}>
+  <div style={{ background: '#0f333a', borderRadius: 10, padding: '14px 12px', textAlign: 'center', border: '1px solid #f3f4f6' }}>
     <div style={{ fontSize: '1.3rem', marginBottom: 4 }}>{icon}</div>
-    <div style={{ fontSize: '.72rem', color: '#6b7280', marginBottom: 2 }}>{label}</div>
-    <div style={{ fontWeight: 700, fontSize: '.9rem', color: '#111827', textTransform: 'capitalize' }}>{value}</div>
+    <div style={{ fontSize: '.72rem', color: '#9fbbb8', marginBottom: 2 }}>{label}</div>
+    <div style={{ fontWeight: 700, fontSize: '.9rem', color: '#f0f5f0', textTransform: 'capitalize' }}>{value}</div>
   </div>
 );
 
@@ -80,7 +80,7 @@ export default function CarDetailPage() {
     return (
       <div style={{ minHeight: '60vh', display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: 16 }}>
         <div className="spinner" />
-        <p style={{ color: '#6b7280' }}>Loading vehicle details...</p>
+        <p style={{ color: '#9fbbb8' }}>Loading vehicle details...</p>
       </div>
     );
   }
@@ -89,8 +89,8 @@ export default function CarDetailPage() {
     return (
       <div style={{ minHeight: '60vh', display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: 12 }}>
         <div style={{ fontSize: '3rem' }}>🚫</div>
-        <p style={{ color: '#374151', fontWeight: 600 }}>Vehicle not found</p>
-        <Link href="/cars" style={{ color: '#e8612c', fontWeight: 600 }}>← Back to Cars</Link>
+        <p style={{ color: '#d0dfdc', fontWeight: 600 }}>Vehicle not found</p>
+        <Link href="/cars" style={{ color: '#86e0bc', fontWeight: 600 }}>← Back to Cars</Link>
       </div>
     );
   }
@@ -107,7 +107,7 @@ export default function CarDetailPage() {
           <span>›</span>
           <Link href="/cars" style={{ color: 'rgba(255,255,255,.7)' }}>Cars</Link>
           <span>›</span>
-          <span style={{ color: '#e8612c' }}>{car.year} {car.make} {car.model}</span>
+          <span style={{ color: '#86e0bc' }}>{car.year} {car.make} {car.model}</span>
         </div>
       </div>
 
@@ -118,12 +118,12 @@ export default function CarDetailPage() {
           <div style={{ minWidth: 0 }}>
             {/* Main image */}
             <div className="slab" style={{ overflow: 'hidden', marginBottom: 8 }}>
-              <div style={{ position: 'relative', aspectRatio: '16/9', background: '#e5e7eb', overflow: 'hidden' }}>
+              <div style={{ position: 'relative', aspectRatio: '16/9', background: '#21505a', overflow: 'hidden' }}>
                 {currentImage ? (
                   <img src={currentImage} alt={`${car.year} ${car.make} ${car.model}`}
                     style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                 ) : (
-                  <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '4rem', color: '#9ca3af' }}>🚗</div>
+                  <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '4rem', color: '#86a8a6' }}>🚗</div>
                 )}
                 {/* Badges */}
                 <div style={{ position: 'absolute', top: 14, left: 14, display: 'flex', gap: 8 }}>
@@ -134,9 +134,9 @@ export default function CarDetailPage() {
                 {images.length > 1 && (
                   <>
                     <button onClick={() => setCurrentImageIndex(i => (i - 1 + images.length) % images.length)}
-                      style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', width: 36, height: 36, borderRadius: '50%', background: 'rgba(255,255,255,.9)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1rem', boxShadow: '0 2px 8px rgba(0,0,0,.15)' }}>‹</button>
+                      style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', width: 36, height: 36, borderRadius: '50%', background: '#153a41', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1rem', boxShadow: '0 2px 8px rgba(0,0,0,.15)' }}>‹</button>
                     <button onClick={() => setCurrentImageIndex(i => (i + 1) % images.length)}
-                      style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', width: 36, height: 36, borderRadius: '50%', background: 'rgba(255,255,255,.9)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1rem', boxShadow: '0 2px 8px rgba(0,0,0,.15)' }}>›</button>
+                      style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', width: 36, height: 36, borderRadius: '50%', background: '#153a41', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1rem', boxShadow: '0 2px 8px rgba(0,0,0,.15)' }}>›</button>
                   </>
                 )}
               </div>
@@ -145,7 +145,7 @@ export default function CarDetailPage() {
                 <div style={{ display: 'flex', gap: 8, padding: '10px 12px', overflowX: 'auto' }}>
                   {images.map((img, idx) => (
                     <button key={idx} onClick={() => setCurrentImageIndex(idx)}
-                      style={{ flexShrink: 0, width: 72, height: 54, borderRadius: 8, overflow: 'hidden', border: `2.5px solid ${idx === currentImageIndex ? '#1b3a6b' : '#e5e7eb'}`, transition: 'border-color .2s' }}>
+                      style={{ flexShrink: 0, width: 72, height: 54, borderRadius: 8, overflow: 'hidden', border: `2.5px solid ${idx === currentImageIndex ? '#86e0bc' : '#21505a'}`, transition: 'border-color .2s' }}>
                       <img src={img} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                     </button>
                   ))}
@@ -155,7 +155,7 @@ export default function CarDetailPage() {
 
             {/* Key Specs Grid */}
             <div className="slab" style={{ padding: '20px', marginBottom: 20 }}>
-              <h2 style={{ fontWeight: 700, fontSize: '1.05rem', color: '#111827', marginBottom: 14 }}>Key Specifications</h2>
+              <h2 style={{ fontWeight: 700, fontSize: '1.05rem', color: '#f0f5f0', marginBottom: 14 }}>Key Specifications</h2>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(100px, 1fr))', gap: 10 }}>
                 <SpecItem icon="📅" label="Year" value={String(car.year)} />
                 <SpecItem icon="📏" label="Mileage" value={car.mileage ? `${car.mileage.toLocaleString()} km` : 'N/A'} />
@@ -170,14 +170,14 @@ export default function CarDetailPage() {
 
             {/* Description */}
             <div className="slab" style={{ padding: '20px', marginBottom: 20 }}>
-              <h2 style={{ fontWeight: 700, fontSize: '1.05rem', color: '#111827', marginBottom: 12 }}>About This Vehicle</h2>
-              <p style={{ color: '#4b5563', lineHeight: 1.8, fontSize: '.9rem' }}>{car.description}</p>
+              <h2 style={{ fontWeight: 700, fontSize: '1.05rem', color: '#f0f5f0', marginBottom: 12 }}>About This Vehicle</h2>
+              <p style={{ color: '#b8ccc9', lineHeight: 1.8, fontSize: '.9rem' }}>{car.description}</p>
             </div>
 
             {/* Additional Specs */}
             {car.specs && Object.keys(car.specs).length > 0 && (
               <div className="slab" style={{ padding: '20px', marginBottom: 20 }}>
-                <h2 style={{ fontWeight: 700, fontSize: '1.05rem', color: '#111827', marginBottom: 14 }}>Technical Specifications</h2>
+                <h2 style={{ fontWeight: 700, fontSize: '1.05rem', color: '#f0f5f0', marginBottom: 14 }}>Technical Specifications</h2>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 0, border: '1px solid #f3f4f6', borderRadius: 10, overflow: 'hidden' }}>
                   {[
                     { k: 'Horsepower', v: car.specs.horsepower ? `${car.specs.horsepower} hp` : null },
@@ -189,9 +189,9 @@ export default function CarDetailPage() {
                     { k: 'Acceleration', v: car.specs.acceleration },
                     { k: 'Trunk Capacity', v: car.specs.trunk_capacity },
                   ].filter(item => item.v).map((item, i) => (
-                    <div key={i} style={{ display: 'flex', justifyContent: 'space-between', padding: '10px 14px', borderBottom: '1px solid #f3f4f6', background: i % 2 === 0 ? '#fff' : '#fafafa' }}>
-                      <span style={{ fontSize: '.85rem', color: '#6b7280' }}>{item.k}</span>
-                      <span style={{ fontSize: '.85rem', fontWeight: 600, color: '#111827' }}>{String(item.v)}</span>
+                    <div key={i} style={{ display: 'flex', justifyContent: 'space-between', padding: '10px 14px', borderBottom: '1px solid #f3f4f6', background: i % 2 === 0 ? '#153a41' : '#0f333a' }}>
+                      <span style={{ fontSize: '.85rem', color: '#9fbbb8' }}>{item.k}</span>
+                      <span style={{ fontSize: '.85rem', fontWeight: 600, color: '#f0f5f0' }}>{String(item.v)}</span>
                     </div>
                   ))}
                 </div>
@@ -201,18 +201,18 @@ export default function CarDetailPage() {
             {/* Similar Cars */}
             {similarCars.length > 0 && (
               <div className="slab" style={{ padding: '20px' }}>
-                <h2 style={{ fontWeight: 700, fontSize: '1.05rem', color: '#111827', marginBottom: 14 }}>Similar {car.make} Vehicles</h2>
+                <h2 style={{ fontWeight: 700, fontSize: '1.05rem', color: '#f0f5f0', marginBottom: 14 }}>Similar {car.make} Vehicles</h2>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 14 }}>
                   {similarCars.map(sc => (
-                    <Link key={sc.id} href={`/cars/${sc.id}`} style={{ display: 'block', background: '#f9fafb', borderRadius: 10, overflow: 'hidden', border: '1px solid #f3f4f6', textDecoration: 'none', transition: 'box-shadow .2s' }}
+                    <Link key={sc.id} href={`/cars/${sc.id}`} style={{ display: 'block', background: '#0f333a', borderRadius: 10, overflow: 'hidden', border: '1px solid #f3f4f6', textDecoration: 'none', transition: 'box-shadow .2s' }}
                       onMouseEnter={e => (e.currentTarget as HTMLElement).style.boxShadow = '0 4px 12px rgba(0,0,0,.1)'}
                       onMouseLeave={e => (e.currentTarget as HTMLElement).style.boxShadow = 'none'}>
-                      <div style={{ height: 110, background: '#e5e7eb', overflow: 'hidden' }}>
+                      <div style={{ height: 110, background: '#21505a', overflow: 'hidden' }}>
                         {sc.images?.[0] && <img src={sc.images[0]} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
                       </div>
                       <div style={{ padding: '10px 12px' }}>
-                        <div style={{ fontWeight: 700, fontSize: '.82rem', color: '#111827' }}>{sc.year} {sc.make} {sc.model}</div>
-                        <div style={{ fontWeight: 700, fontSize: '.85rem', color: '#1b3a6b', marginTop: 4 }}>Rs. {sc.price.toLocaleString()}</div>
+                        <div style={{ fontWeight: 700, fontSize: '.82rem', color: '#f0f5f0' }}>{sc.year} {sc.make} {sc.model}</div>
+                        <div style={{ fontWeight: 700, fontSize: '.85rem', color: '#86e0bc', marginTop: 4 }}>Rs. {sc.price.toLocaleString()}</div>
                       </div>
                     </Link>
                   ))}
@@ -225,15 +225,15 @@ export default function CarDetailPage() {
           <div>
             <div className="slab" style={{ padding: 24, position: 'sticky', top: 80 }}>
               {/* Title + Price */}
-              <h1 style={{ fontWeight: 800, fontSize: '1.25rem', color: '#111827', marginBottom: 6 }}>
+              <h1 style={{ fontWeight: 800, fontSize: '1.25rem', color: '#f0f5f0', marginBottom: 6 }}>
                 {car.year} {car.make} {car.model}
               </h1>
               {car.category && (
-                <span style={{ display: 'inline-block', background: '#f3f4f6', color: '#374151', fontSize: '.75rem', fontWeight: 600, padding: '3px 10px', borderRadius: 999, textTransform: 'capitalize', marginBottom: 14 }}>
+                <span style={{ display: 'inline-block', background: '#1a4750', color: '#d0dfdc', fontSize: '.75rem', fontWeight: 600, padding: '3px 10px', borderRadius: 999, textTransform: 'capitalize', marginBottom: 14 }}>
                   {car.category}
                 </span>
               )}
-              <div style={{ fontWeight: 900, fontSize: '1.8rem', color: '#e8612c', marginBottom: 20 }}>
+              <div style={{ fontWeight: 900, fontSize: '1.8rem', color: '#86e0bc', marginBottom: 20 }}>
                 Rs. {car.price.toLocaleString()}
               </div>
 
@@ -245,10 +245,10 @@ export default function CarDetailPage() {
                   { icon: '⛽', label: 'Fuel', val: car.fuelType || '—' },
                   { icon: '⚙️', label: 'Trans.', val: car.transmission?.[0]?.toUpperCase() || '—' },
                 ].map((s, i) => (
-                  <div key={i} style={{ background: '#f9fafb', borderRadius: 8, padding: '10px', textAlign: 'center', border: '1px solid #f3f4f6' }}>
+                  <div key={i} style={{ background: '#0f333a', borderRadius: 8, padding: '10px', textAlign: 'center', border: '1px solid #f3f4f6' }}>
                     <div style={{ fontSize: '1rem' }}>{s.icon}</div>
-                    <div style={{ fontSize: '.7rem', color: '#6b7280' }}>{s.label}</div>
-                    <div style={{ fontWeight: 700, fontSize: '.85rem', color: '#111827' }}>{s.val}</div>
+                    <div style={{ fontSize: '.7rem', color: '#9fbbb8' }}>{s.label}</div>
+                    <div style={{ fontWeight: 700, fontSize: '.85rem', color: '#f0f5f0' }}>{s.val}</div>
                   </div>
                 ))}
               </div>
@@ -256,9 +256,9 @@ export default function CarDetailPage() {
               {/* Action Buttons */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                 <button onClick={() => setShowContactForm(true)}
-                  style={{ background: '#1b3a6b', color: '#fff', padding: '14px', borderRadius: 10, fontWeight: 700, fontSize: '.95rem', transition: 'background .2s' }}
+                  style={{ background: '#1d4a52', color: '#fff', padding: '14px', borderRadius: 10, fontWeight: 700, fontSize: '.95rem', transition: 'background .2s' }}
                   onMouseEnter={e => (e.currentTarget.style.background = '#112649')}
-                  onMouseLeave={e => (e.currentTarget.style.background = '#1b3a6b')}>
+                  onMouseLeave={e => (e.currentTarget.style.background = '#86e0bc')}>
                   📞 Contact Seller
                 </button>
                 <a href={`https://wa.me/923001234567?text=I'm interested in the ${car.year} ${car.make} ${car.model} listed at Rs. ${car.price.toLocaleString()}`}
@@ -268,20 +268,20 @@ export default function CarDetailPage() {
                 </a>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
                   <button onClick={toggleWishlist}
-                    style={{ padding: '10px', borderRadius: 10, fontWeight: 600, fontSize: '.85rem', border: `2px solid ${isInWishlist ? '#e8612c' : '#e5e7eb'}`, background: isInWishlist ? '#fff5f0' : '#fff', color: isInWishlist ? '#e8612c' : '#374151', transition: 'all .2s' }}>
+                    style={{ padding: '10px', borderRadius: 10, fontWeight: 600, fontSize: '.85rem', border: `2px solid ${isInWishlist ? '#86e0bc' : '#21505a'}`, background: isInWishlist ? '#14493f' : '#153a41', color: isInWishlist ? '#86e0bc' : '#d0dfdc', transition: 'all .2s' }}>
                     {isInWishlist ? '❤️ Saved' : '🤍 Save'}
                   </button>
                   <button onClick={() => router.push(`/compare?cars=${carId}`)}
-                    style={{ padding: '10px', borderRadius: 10, fontWeight: 600, fontSize: '.85rem', border: '2px solid #e5e7eb', background: '#fff', color: '#374151', transition: 'all .2s' }}
-                    onMouseEnter={e => { (e.currentTarget.style.borderColor = '#1b3a6b'); (e.currentTarget.style.color = '#1b3a6b'); }}
-                    onMouseLeave={e => { (e.currentTarget.style.borderColor = '#e5e7eb'); (e.currentTarget.style.color = '#374151'); }}>
+                    style={{ padding: '10px', borderRadius: 10, fontWeight: 600, fontSize: '.85rem', border: '2px solid #e5e7eb', background: '#153a41', color: '#d0dfdc', transition: 'all .2s' }}
+                    onMouseEnter={e => { (e.currentTarget.style.borderColor = '#86e0bc'); (e.currentTarget.style.color = '#86e0bc'); }}
+                    onMouseLeave={e => { (e.currentTarget.style.borderColor = '#21505a'); (e.currentTarget.style.color = '#d0dfdc'); }}>
                     ⚖️ Compare
                   </button>
                 </div>
               </div>
 
               {/* Location */}
-              <div style={{ marginTop: 18, padding: '12px', background: '#f9fafb', borderRadius: 10, fontSize: '.82rem', color: '#6b7280', display: 'flex', alignItems: 'center', gap: 8 }}>
+              <div style={{ marginTop: 18, padding: '12px', background: '#0f333a', borderRadius: 10, fontSize: '.82rem', color: '#9fbbb8', display: 'flex', alignItems: 'center', gap: 8 }}>
                 📍 <span>Lahore, Punjab, Pakistan</span>
               </div>
             </div>
@@ -293,7 +293,7 @@ export default function CarDetailPage() {
       {showContactForm && (
         <div style={{ position: 'fixed', inset: 0, zIndex: 200, background: 'rgba(0,0,0,.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem' }}>
           <div className="slab" style={{ width: '100%', maxWidth: 460, overflow: 'hidden' }}>
-            <div style={{ background: 'linear-gradient(135deg, #1b3a6b, #2a5298)', padding: '20px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div style={{ background: 'linear-gradient(135deg, #153a41, #2f8fa3)', padding: '20px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div>
                 <h3 style={{ color: '#fff', fontWeight: 700, fontSize: '1.1rem' }}>Contact Seller</h3>
                 <p style={{ color: 'rgba(255,255,255,.75)', fontSize: '.82rem', marginTop: 2 }}>We'll respond as soon as possible</p>
@@ -307,22 +307,22 @@ export default function CarDetailPage() {
                 { label: 'Phone Number (Optional)', key: 'phone', type: 'tel', placeholder: '+92 300 1234567', required: false },
               ].map(f => (
                 <div key={f.key}>
-                  <label style={{ display: 'block', fontSize: '.82rem', fontWeight: 600, color: '#374151', marginBottom: 6 }}>{f.label}</label>
+                  <label style={{ display: 'block', fontSize: '.82rem', fontWeight: 600, color: '#d0dfdc', marginBottom: 6 }}>{f.label}</label>
                   <input className="form-input" type={f.type} placeholder={f.placeholder} required={f.required}
                     value={contactForm[f.key as keyof typeof contactForm]}
                     onChange={e => setContactForm({ ...contactForm, [f.key]: e.target.value })} />
                 </div>
               ))}
               <div>
-                <label style={{ display: 'block', fontSize: '.82rem', fontWeight: 600, color: '#374151', marginBottom: 6 }}>Message</label>
+                <label style={{ display: 'block', fontSize: '.82rem', fontWeight: 600, color: '#d0dfdc', marginBottom: 6 }}>Message</label>
                 <textarea className="form-input" rows={3} required placeholder={`I'm interested in this ${car.year} ${car.make} ${car.model}...`}
                   value={contactForm.message} onChange={e => setContactForm({ ...contactForm, message: e.target.value })}
                   style={{ resize: 'none' }} />
               </div>
-              {messageStatus === 'success' && <div style={{ background: '#f0fdf4', color: '#16a34a', padding: '10px 14px', borderRadius: 8, fontSize: '.85rem', fontWeight: 600 }}>✅ Message sent successfully!</div>}
-              {messageStatus === 'error' && <div style={{ background: '#fef2f2', color: '#dc2626', padding: '10px 14px', borderRadius: 8, fontSize: '.85rem', fontWeight: 600 }}>❌ Error sending. Please try again.</div>}
+              {messageStatus === 'success' && <div style={{ background: '#12382f', color: '#4ade80', padding: '10px 14px', borderRadius: 8, fontSize: '.85rem', fontWeight: 600 }}>✅ Message sent successfully!</div>}
+              {messageStatus === 'error' && <div style={{ background: '#3b1d27', color: '#fb7185', padding: '10px 14px', borderRadius: 8, fontSize: '.85rem', fontWeight: 600 }}>❌ Error sending. Please try again.</div>}
               <button type="submit" disabled={sendingMessage}
-                style={{ background: '#1b3a6b', color: '#fff', padding: '13px', borderRadius: 10, fontWeight: 700, fontSize: '.95rem', opacity: sendingMessage ? .7 : 1 }}>
+                style={{ background: '#1d4a52', color: '#fff', padding: '13px', borderRadius: 10, fontWeight: 700, fontSize: '.95rem', opacity: sendingMessage ? .7 : 1 }}>
                 {sendingMessage ? 'Sending...' : 'Send Message'}
               </button>
             </form>

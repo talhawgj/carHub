@@ -29,7 +29,7 @@ export function Modal({ open, onClose, title, children }: ModalProps) {
       aria-label={title}
       className="modal-3d m-auto w-[min(32rem,calc(100vw-2rem))] rounded-3xl p-0"
     >
-      <div className="flex items-center justify-between bg-gradient-to-br from-[#14305c] to-[#0a1a33] px-6 py-4 text-white">
+      <div className="flex items-center justify-between bg-gradient-to-br from-[#153a41] to-[#092228] px-6 py-4 text-white">
         <h2 className="font-display text-lg font-extrabold">{title}</h2>
         <button onClick={onClose} aria-label="Close" className="rounded-lg p-1 hover:bg-white/10">
           <X className="h-5 w-5" />

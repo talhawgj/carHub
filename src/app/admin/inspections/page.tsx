@@ -143,7 +143,7 @@ export default function AdminInspectionsPage() {
           </div>
         ) : filtered.length === 0 ? (
           <div className="py-16 text-center">
-            <ClipboardCheck className="w-12 h-12 text-slate-300 mx-auto mb-2" />
+            <ClipboardCheck className="w-12 h-12 text-[#b8ccc9] mx-auto mb-2" />
             <p className="text-sm font-bold text-slate-700">No inspections found</p>
             <p className="text-xs text-slate-400">All scheduled inspections are up to date.</p>
           </div>

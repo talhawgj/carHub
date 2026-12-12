@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import CountUp from '@/components/ui/CountUp';
 import { CardSkeleton } from '@/components/ui/Skeleton';
 import { HeroScene, type HeroSceneData } from '@/components/ui/HeroScene';
 import { getSupabaseClient } from '@/lib/supabase';
@@ -49,10 +50,10 @@ const PRICE_RANGES = [
 ];
 
 const KEY_METRICS = [
-  { value: '14-Day', label: 'Transparent Bidding', icon: Timer },
-  { value: '200+', label: 'Point Autofy Inspection', icon: ShieldCheck },
-  { value: 'PKR 1.2B+', label: 'Transaction Volume', icon: Award },
-  { value: '100%', label: 'Verified Sellers & Bidders', icon: Users },
+  { to: 14, suffix: '-Day', label: 'Transparent Bidding', icon: Timer },
+  { to: 200, suffix: '+', label: 'Point Autofy Inspection', icon: ShieldCheck },
+  { to: 1.2, prefix: 'PKR ', suffix: 'B+', decimals: 1, label: 'Transaction Volume', icon: Award },
+  { to: 100, suffix: '%', label: 'Verified Sellers & Bidders', icon: Users },
 ];
 
 // Curated previews shown when the database is empty or unreachable.
@@ -191,24 +192,24 @@ export default function Home() {
           <div className="grid items-center gap-14 lg:grid-cols-[1.05fr_1fr]">
             {/* copy + search */}
             <div className="space-y-6">
-              <span className="chip-3d" style={{ color: '#c2410c' }}>
+              <span className="chip-3d enter" style={{ color: '#a6ecd0' }}>
                 <Sparkles className="w-3.5 h-3.5" /> Pakistan&apos;s #1 digital car auction marketplace
               </span>
 
-              <h1 className="section-heading text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-[1.05]">
+              <h1 className="enter-blur section-heading text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-[1.05]">
                 Bid with confidence.
                 <br />
-                <span className="bg-gradient-to-r from-orange-400 to-amber-300 bg-clip-text text-transparent">
+                <span className="text-shimmer">
                   Every car 200-pt verified.
                 </span>
               </h1>
 
-              <p className="text-base sm:text-lg text-slate-300 max-w-xl leading-relaxed">
+              <p className="enter text-base sm:text-lg text-[#b8ccc9] max-w-xl leading-relaxed" style={{ ["--i" as string]: 2 } as React.CSSProperties}>
                 Skip unverified classifieds. Buy and sell through transparent 14-day live bidding backed by certified
                 Autofy inspection reports.
               </p>
 
-              <div className="glass rounded-3xl p-3 max-w-xl">
+              <div className="enter glass rounded-3xl p-3 max-w-xl" style={{ ["--i" as string]: 3 } as React.CSSProperties}>
                 <div className="flex gap-1 mb-3 p-1 rounded-xl bg-black/25 shadow-[inset_0_2px_4px_rgba(0,0,0,.35)]" role="tablist">
                   {([
                     ['auction', Gavel, 'Live Auctions'],
@@ -221,8 +222,8 @@ export default function Home() {
                       onClick={() => setActiveTab(key)}
                       className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-xs font-bold transition-all ${
                         activeTab === key
-                          ? 'bg-orange-500 text-white shadow-[0_2px_0_#a63e12]'
-                          : 'text-slate-300 hover:text-white'
+                          ? 'bg-orange-500 text-white shadow-[0_2px_0_#2f8f6e]'
+                          : 'text-[#b8ccc9] hover:text-white'
                       }`}
                     >
                       <Icon className="w-3.5 h-3.5" />
@@ -247,7 +248,7 @@ export default function Home() {
                       placeholder="Civic RS, Corolla, Lahore..."
                       value={searchTerm}
                       onChange={(e) => setSearchTerm(e.target.value)}
-                      className="form-input !bg-white !pl-12 !py-3.5 font-medium"
+                      className="form-input !bg-[#0b262c] !pl-12 !py-3.5 font-medium"
                     />
                   </div>
                   <button type="submit" className="btn-3d btn-3d-orange btn-3d-lg whitespace-nowrap">
@@ -255,7 +256,7 @@ export default function Home() {
                   </button>
                 </form>
 
-                <div className="flex items-center gap-2 mt-3 px-1 flex-wrap text-xs text-slate-300">
+                <div className="flex items-center gap-2 mt-3 px-1 flex-wrap text-xs text-[#b8ccc9]">
                   <span className="text-slate-400 font-semibold">Popular:</span>
                   {['Civic RS', 'Corolla Altis', 'Sportage', 'Yaris', 'Alto VXL'].map((keyword) => (
                     <Link
@@ -271,7 +272,7 @@ export default function Home() {
             </div>
 
             {/* 2.5D scene */}
-            <div className="hidden md:block">{heroData && <HeroScene data={heroData} />}</div>
+            <div className="enter-blur hidden md:block" style={{ ["--base" as string]: "250ms" } as React.CSSProperties}>{heroData && <HeroScene data={heroData} />}</div>
           </div>
         </div>
       </section>
@@ -283,12 +284,12 @@ export default function Home() {
             {KEY_METRICS.map((metric, i) => {
               const Icon = metric.icon;
               return (
-                <div key={i} className="slab p-5 flex items-center gap-4" style={{ translate: `0 ${i % 2 ? 8 : 0}px` }}>
-                  <div className="w-12 h-12 shrink-0 rounded-2xl bg-[#14305c] text-orange-400 flex items-center justify-center shadow-[0_4px_0_#050e1d]">
+                <div key={i} data-reveal="zoom" className="slab p-5 flex items-center gap-4" style={{ translate: `0 ${i % 2 ? 8 : 0}px` }}>
+                  <div className="w-12 h-12 shrink-0 rounded-2xl bg-[#153a41] text-orange-400 flex items-center justify-center shadow-[0_4px_0_#04141a]">
                     <Icon className="w-6 h-6" />
                   </div>
                   <div>
-                    <div className="font-display text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">{metric.value}</div>
+                    <div className="font-display text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight"><CountUp to={metric.to} prefix={metric.prefix} suffix={metric.suffix} decimals={metric.decimals} /></div>
                     <div className="text-xs font-semibold text-slate-500">{metric.label}</div>
                   </div>
                 </div>
@@ -301,10 +302,10 @@ export default function Home() {
       {/* ===== LIVE AUCTIONS ===== */}
       <section className="py-20">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
+          <div data-reveal className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
             <div>
-              <div className="flex items-center gap-2 text-orange-600 font-extrabold text-xs tracking-wider uppercase mb-1">
-                <span className="w-2.5 h-2.5 rounded-full bg-orange-600 animate-ping inline-block" />
+              <div className="flex items-center gap-2 text-[#e8b052] font-extrabold text-xs tracking-wider uppercase mb-1">
+                <span className="live-dot" />
                 Closing soon
               </div>
               <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Featured live auctions</h2>
@@ -334,9 +335,9 @@ export default function Home() {
       </section>
 
       {/* ===== HOW IT WORKS: stepped path ===== */}
-      <section className="py-20 bg-white/60 iso-grid-light border-y border-white">
+      <section className="py-20 bg-[#0d2c33]/70 iso-grid-light border-y border-[rgba(135,148,139,.25)]">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-16">
+          <div data-reveal className="text-center max-w-2xl mx-auto mb-16">
             <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">How CarMandi works</h2>
             <p className="text-sm text-slate-500 mt-2">
               A transparent, safe process that gives buyers clarity and sellers full market value.
@@ -353,10 +354,10 @@ export default function Home() {
             ].map((st, idx) => {
               const Icon = st.icon;
               return (
-                <div key={st.step} className="relative text-center" style={{ translate: `0 ${idx * 10}px` }}>
-                  <div className="relative mx-auto mb-5 w-[4.5rem] h-[4.5rem] rounded-3xl bg-[#14305c] text-orange-400 flex items-center justify-center shadow-[0_6px_0_#050e1d,0_16px_28px_rgba(10,26,51,.3)]">
+                <div key={st.step} data-reveal className="relative text-center" style={{ translate: `0 ${idx * 10}px` }}>
+                  <div className="relative mx-auto mb-5 w-[4.5rem] h-[4.5rem] rounded-3xl bg-[#153a41] text-orange-400 flex items-center justify-center shadow-[0_6px_0_#04141a,0_16px_28px_rgba(0,0,0,.4)]">
                     <Icon className="w-8 h-8" />
-                    <span className="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-orange-500 text-white text-[11px] font-extrabold flex items-center justify-center shadow-[0_2px_0_#a63e12]">
+                    <span className="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-orange-500 text-white text-[11px] font-extrabold flex items-center justify-center shadow-[0_2px_0_#2f8f6e]">
                       {st.step}
                     </span>
                   </div>
@@ -372,7 +373,7 @@ export default function Home() {
       {/* ===== BRANDS ===== */}
       <section className="py-20">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="mb-8">
+          <div data-reveal className="mb-8">
             <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight">Browse by brand</h2>
             <p className="text-xs text-slate-500">Popular makes available across Pakistan</p>
           </div>
@@ -381,11 +382,12 @@ export default function Home() {
               <Link
                 key={b.name}
                 href={`/auctions?make=${encodeURIComponent(b.name)}`}
+                data-reveal="zoom"
                 className="group slab slab-hover flex flex-col items-center justify-center p-5 text-center"
               >
                 <div className="h-10 w-full flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={b.logo} alt="" className="max-h-8 max-w-[70%] object-contain" loading="lazy" />
+                  <img src={b.logo} alt="" onError={(e) => { e.currentTarget.style.display = "none"; }} className="brand-logo max-h-8 max-w-[70%] object-contain" loading="lazy" />
                 </div>
                 <span className="text-xs font-bold text-slate-800">{b.name}</span>
                 <span className="text-[10px] text-slate-400 mt-0.5">{b.count}</span>
@@ -398,7 +400,7 @@ export default function Home() {
       {/* ===== BUDGET: staircase ===== */}
       <section className="pb-24">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-lg font-extrabold text-slate-900 mb-8 text-center">Find vehicles within your budget</h2>
+          <h2 data-reveal className="text-lg font-extrabold text-slate-900 mb-8 text-center">Find vehicles within your budget</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:items-end">
             {PRICE_RANGES.map((r, i) => (
               <Link

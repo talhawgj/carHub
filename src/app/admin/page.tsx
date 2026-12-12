@@ -217,7 +217,7 @@ export default function AdminDashboardPage() {
             <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
               Active Bid Volume
             </p>
-            <p className="text-2xl font-black text-[#0f2547] mt-1 truncate">
+            <p className="text-2xl font-black text-[#f0f5f0] mt-1 truncate">
               PKR {(stats.totalVolume / 100000).toFixed(1)}M
             </p>
             <p className="text-[10px] text-slate-400 mt-1">Current highest bid sum</p>

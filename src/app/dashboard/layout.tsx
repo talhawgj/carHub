@@ -81,7 +81,7 @@ export default function DashboardLayout({
       <aside
         className={`${
           sidebarOpen ? 'w-64' : 'w-20'
-        } dashboard-sidebar text-white transition-all duration-300 flex flex-col z-30 hidden md:flex md:my-3 md:ml-3 rounded-3xl shadow-[0_6px_0_#050e1d,0_24px_48px_rgba(5,14,29,.35)]`}
+        } dashboard-sidebar text-white transition-all duration-300 flex flex-col z-30 hidden md:flex md:my-3 md:ml-3 rounded-3xl shadow-[0_6px_0_#04141a,0_24px_48px_rgba(0,0,0,.35)]`}
       >
         {/* Brand header */}
         <div className="h-16 flex items-center px-4 border-b border-white/10 justify-between">
@@ -111,8 +111,8 @@ export default function DashboardLayout({
                 href={item.href}
                 className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all ${
                   active
-                    ? 'bg-orange-500 text-white shadow-[0_3px_0_#a63e12,0_8px_14px_rgba(242,107,47,.3)] -translate-y-0.5'
-                    : 'text-slate-300 hover:text-white hover:bg-white/10'
+                    ? 'bg-orange-500 text-white shadow-[0_3px_0_#2f8f6e,0_8px_14px_rgba(134,224,188,.3)] -translate-y-0.5'
+                    : 'text-[#b8ccc9] hover:text-white hover:bg-white/10'
                 }`}
                 title={item.label}
               >
@@ -205,7 +205,7 @@ export default function DashboardLayout({
             <div className="h-4 w-px bg-slate-200" />
 
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-[#0f2547] to-blue-700 text-white flex items-center justify-center font-bold text-xs shadow-sm">
+              <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-[#0d2c33] to-blue-700 text-white flex items-center justify-center font-bold text-xs shadow-sm">
                 {(user.name || 'U')[0].toUpperCase()}
               </div>
               <span className="text-xs font-bold text-slate-800 hidden sm:inline">
@@ -225,7 +225,7 @@ export default function DashboardLayout({
       {/* Mobile Drawer */}
       {mobileOpen && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex md:hidden">
-          <div className="w-72 bg-[#0f2547] text-white h-full p-4 flex flex-col justify-between">
+          <div className="w-72 bg-[#0d2c33] text-white h-full p-4 flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between pb-4 border-b border-white/10 mb-4">
                 <span className="font-bold text-sm">CarMandi Workspace</span>
@@ -239,7 +239,7 @@ export default function DashboardLayout({
                     key={item.href}
                     href={item.href}
                     onClick={() => setMobileOpen(false)}
-                    className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-slate-300 hover:bg-white/10"
+                    className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-[#b8ccc9] hover:bg-white/10"
                   >
                     <item.icon className="w-4 h-4" />
                     <span>{item.label}</span>
@@ -283,7 +283,7 @@ export default function DashboardLayout({
       {/* Mobile bottom tab bar */}
       <nav
         aria-label="Dashboard"
-        className="md:hidden fixed bottom-3 inset-x-3 z-40 slab !rounded-2xl !shadow-[0_5px_0_#cdd7e8,0_16px_32px_rgba(10,26,51,.25)] flex justify-around p-1.5"
+        className="md:hidden fixed bottom-3 inset-x-3 z-40 slab !rounded-2xl !shadow-[0_5px_0_#cdd7e8,0_16px_32px_rgba(0,0,0,.25)] flex justify-around p-1.5"
       >
         {[navItems[0], navItems[1], navItems[2], navItems[3]].map((item) => {
           const active = pathname === item.href;
@@ -293,7 +293,7 @@ export default function DashboardLayout({
               href={item.href}
               aria-current={active ? 'page' : undefined}
               className={`flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-[10px] font-bold transition ${
-                active ? 'bg-orange-500 text-white shadow-[0_3px_0_#a63e12] -translate-y-1' : 'text-slate-500'
+                active ? 'bg-orange-500 text-white shadow-[0_3px_0_#2f8f6e] -translate-y-1' : 'text-slate-500'
               }`}
             >
               <item.icon className="w-5 h-5" />

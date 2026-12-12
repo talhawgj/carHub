@@ -108,3 +108,8 @@ Overview KPIs + charts on slabs; inspection builder with segmented score keys an
 ## 9. Known gaps found during audit (not design, but worth fixing in the same pass)
 
 See `pla.md`: `/dashboard/properties/new` dead link, admin auth wiring, unauthenticated server actions.
+
+## Theme update: Infryne palette + motion system
+- Palette taken from infrynetechworks.com's published CSS: canvas `#092228`, surface `#153A41`, mint `#86E0BC` (primary), gold `#E8B052` (accent), text `#F0F5F0`, muted `#B8CCC9`. Fonts: Bricolage Grotesque (display) + Hanken Grotesk (body).
+- `src/app/theme-infryne.css` remaps Tailwind's slate/gray/orange and chromatic scales so existing utilities re-theme automatically.
+- Motion (`globals.css` "MOTION SYSTEM", `ScrollFX`, `CountUp`, `app/template.tsx`): ease `cubic-bezier(.23,1,.32,1)`, scroll-reveal via `data-reveal` (auto on cards), staggered load-in (`.enter`), page fade, count-up stats, pointer spotlight on cards, button light-sweep, drifting hero glow, live pulse ring, marquee, scroll-progress bar. All disabled under `prefers-reduced-motion`.

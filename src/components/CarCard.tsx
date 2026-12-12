@@ -26,12 +26,12 @@ export function CarCard({ car }: CarCardProps) {
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
           {car.condition && (
-            <span className="absolute left-3 top-3 chip-3d capitalize" style={{ color: '#047857' }}>
+            <span className="absolute left-3 top-3 chip-3d capitalize" style={{ color: '#4ade80' }}>
               <ShieldCheck className="w-3.5 h-3.5" /> {car.condition}
             </span>
           )}
           {/* price floats above the image edge */}
-          <span className="absolute -bottom-0 right-3 translate-y-0 chip-3d !text-base !px-3 !py-1.5 font-display tabular" style={{ color: '#14305c' }}>
+          <span className="absolute -bottom-0 right-3 translate-y-0 chip-3d !text-base !px-3 !py-1.5 font-display tabular" style={{ color: '#86e0bc' }}>
             Rs. {car.price.toLocaleString()}
           </span>
         </div>

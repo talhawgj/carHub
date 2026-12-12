@@ -41,7 +41,7 @@ export function AuctionTimer({ endsAt, variant = 'light' }: { endsAt: string; va
 
   if (timeLeft.ended) {
     return (
-      <div className={`flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-lg ${dark ? 'text-slate-300' : 'text-slate-500 well'}`}>
+      <div className={`flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-lg ${dark ? 'text-[#b8ccc9]' : 'text-slate-500 well'}`}>
         <Clock className="w-3.5 h-3.5" />
         <span>Auction Closed</span>
       </div>
@@ -105,11 +105,11 @@ export function AuctionCard({ auction }: { auction: AuctionCardData }) {
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20 pointer-events-none" />
 
           <div className="absolute top-3 left-3 right-3 flex items-center justify-between pointer-events-none">
-            <span className="chip-3d" style={{ color: '#c2410c' }}>
+            <span className="chip-3d" style={{ color: '#a6ecd0' }}>
               <Flame className="w-3.5 h-3.5" />
               Live Auction
             </span>
-            <span className="chip-3d" style={{ color: '#047857' }}>
+            <span className="chip-3d" style={{ color: '#4ade80' }}>
               <ShieldCheck className="w-3.5 h-3.5" />
               {auction.inspectionScore ? `${auction.inspectionScore}/10` : 'Autofy Certified'}
             </span>
@@ -138,7 +138,7 @@ export function AuctionCard({ auction }: { auction: AuctionCardData }) {
             <div className="well p-3 space-y-2">
               <div>
                 <p className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Current bid</p>
-                <p className="font-display text-xl font-extrabold text-[#14305c] tabular">
+                <p className="font-display text-xl font-extrabold text-[#f0f5f0] tabular">
                   PKR {(auction.currentBid || 0).toLocaleString()}
                 </p>
               </div>

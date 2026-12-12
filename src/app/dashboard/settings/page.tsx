@@ -51,7 +51,7 @@ export default function SettingsPage() {
   return (
     <div className="p-6 max-w-3xl mx-auto">
       <div className="mb-8">
-        <h1 className="text-2xl font-bold text-[#0f2547]">Account Settings</h1>
+        <h1 className="text-2xl font-bold text-[#f0f5f0]">Account Settings</h1>
         <p className="text-gray-500 mt-1">Manage your profile, notifications, and security</p>
       </div>
 
@@ -65,7 +65,7 @@ export default function SettingsPage() {
               onClick={() => setActiveTab(tab.id)}
               className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors ${
                 activeTab === tab.id
-                  ? 'border-[#e8612c] text-[#e8612c]'
+                  ? 'border-[#86e0bc] text-[#86e0bc]'
                   : 'border-transparent text-gray-500 hover:text-gray-700'
               }`}
             >
@@ -81,12 +81,12 @@ export default function SettingsPage() {
         <div className="space-y-6">
           {/* Avatar */}
           <div className="flex items-center gap-4">
-            <div className="w-20 h-20 rounded-full bg-[#0f2547] flex items-center justify-center text-white text-2xl font-bold">
+            <div className="w-20 h-20 rounded-full bg-[#0d2c33] flex items-center justify-center text-white text-2xl font-bold">
               {form.full_name?.[0]?.toUpperCase() || user?.email?.[0]?.toUpperCase() || 'U'}            </div>
             <div>
               <h3 className="font-semibold text-gray-900">{form.full_name || 'Your Name'}</h3>
               <p className="text-sm text-gray-500">{user?.email}</p>
-              <button className="mt-1 text-sm text-[#e8612c] hover:underline">Change photo</button>
+              <button className="mt-1 text-sm text-[#86e0bc] hover:underline">Change photo</button>
             </div>
           </div>
 
@@ -98,7 +98,7 @@ export default function SettingsPage() {
                 name="full_name"
                 value={form.full_name}
                 onChange={handleChange}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#e8612c]"
+                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#86e0bc]"
               />
             </div>
             <div>
@@ -110,7 +110,7 @@ export default function SettingsPage() {
                   name="phone"
                   value={form.phone}
                   onChange={handleChange}
-                  className="w-full border border-gray-300 rounded-lg pl-9 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#e8612c]"
+                  className="w-full border border-gray-300 rounded-lg pl-9 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#86e0bc]"
                   placeholder="+92 300 1234567"
                 />
               </div>
@@ -134,7 +134,7 @@ export default function SettingsPage() {
                 name="city"
                 value={form.city}
                 onChange={handleChange}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#e8612c]"
+                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#86e0bc]"
               >
                 <option value="">Select city...</option>
                 {['Lahore', 'Karachi', 'Islamabad', 'Rawalpindi', 'Faisalabad', 'Multan', 'Peshawar', 'Quetta'].map(c => (
@@ -151,7 +151,7 @@ export default function SettingsPage() {
               value={form.bio}
               onChange={handleChange}
               rows={3}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#e8612c] resize-none"
+              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#86e0bc] resize-none"
               placeholder="Tell buyers a bit about yourself..."
             />
           </div>
@@ -180,7 +180,7 @@ export default function SettingsPage() {
                   onChange={handleChange}
                   className="sr-only peer"
                 />
-                <div className="w-11 h-6 bg-gray-200 peer-focus:ring-2 peer-focus:ring-[#e8612c] rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#e8612c]" />
+                <div className="w-11 h-6 bg-gray-200 peer-focus:ring-2 peer-focus:ring-[#86e0bc] rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#86e0bc]" />
               </label>
             </div>
           ))}
@@ -208,7 +208,7 @@ export default function SettingsPage() {
                   <label className="block text-sm font-medium text-gray-700 mb-1">{label}</label>
                   <input
                     type="password"
-                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#e8612c]"
+                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#86e0bc]"
                     placeholder="••••••••"
                   />
                 </div>
@@ -235,7 +235,7 @@ export default function SettingsPage() {
           <button
             onClick={handleSave}
             disabled={saving}
-            className="flex items-center gap-2 px-6 py-2.5 bg-[#e8612c] text-white rounded-lg font-medium hover:bg-[#d4521e] disabled:opacity-60 transition-colors"
+            className="flex items-center gap-2 px-6 py-2.5 bg-[#86e0bc] text-white rounded-lg font-medium hover:bg-[#6fcba6] disabled:opacity-60 transition-colors"
           >
             {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
             {saving ? 'Saving...' : 'Save Changes'}

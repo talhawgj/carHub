@@ -163,7 +163,7 @@ export default function MyGaragePage() {
           </div>
         ) : filtered.length === 0 ? (
           <div className="slab py-16 text-center p-8">
-            <Car className="w-12 h-12 text-slate-300 mx-auto mb-2" />
+            <Car className="w-12 h-12 text-[#b8ccc9] mx-auto mb-2" />
             <h3 className="text-sm font-bold text-slate-800">No vehicles match criteria</h3>
             <p className="text-xs text-slate-400 mt-1 mb-4">
               Add a car to your garage to start receiving bids.

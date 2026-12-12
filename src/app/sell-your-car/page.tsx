@@ -188,7 +188,7 @@ export default function SellYourCarPage() {
                 <div
                   className={`w-10 h-10 rounded-full flex items-center justify-center text-xs font-black transition-all ${
                     step >= s.num
-                      ? 'bg-orange-500 text-white shadow-[0_3px_0_#a63e12,0_8px_14px_rgba(242,107,47,.35)] -translate-y-0.5'
+                      ? 'bg-orange-500 text-white shadow-[0_3px_0_#2f8f6e,0_8px_14px_rgba(134,224,188,.35)] -translate-y-0.5'
                       : 'well !rounded-full text-slate-500'
                   }`}
                 >
@@ -201,7 +201,7 @@ export default function SellYourCarPage() {
               {idx < 3 && (
                 <div
                   className={`flex-1 h-1.5 mx-2 rounded-full transition-all ${
-                    step > s.num ? 'bg-orange-500 shadow-[0_2px_0_#a63e12]' : 'well !rounded-full'
+                    step > s.num ? 'bg-orange-500 shadow-[0_2px_0_#2f8f6e]' : 'well !rounded-full'
                   }`}
                 />
               )}
@@ -552,7 +552,7 @@ export default function SellYourCarPage() {
                   onClick={() => setFormData((p) => ({ ...p, saleType: 'auction' }))}
                   className={`slab slab-hover p-4 cursor-pointer ${
                     formData.saleType === 'auction'
-                      ? '!border-orange-500 !shadow-[0_5px_0_#a63e12,0_16px_30px_rgba(242,107,47,.25)]'
+                      ? '!border-orange-500 !shadow-[0_5px_0_#2f8f6e,0_16px_30px_rgba(134,224,188,.25)]'
                       : ''
                   }`}
                 >
@@ -578,7 +578,7 @@ export default function SellYourCarPage() {
                   onClick={() => setFormData((p) => ({ ...p, saleType: 'direct' }))}
                   className={`slab slab-hover p-4 cursor-pointer ${
                     formData.saleType === 'direct'
-                      ? '!border-orange-500 !shadow-[0_5px_0_#a63e12,0_16px_30px_rgba(242,107,47,.25)]'
+                      ? '!border-orange-500 !shadow-[0_5px_0_#2f8f6e,0_16px_30px_rgba(134,224,188,.25)]'
                       : ''
                   }`}
                 >

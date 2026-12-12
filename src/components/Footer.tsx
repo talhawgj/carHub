@@ -27,7 +27,7 @@ const footerNav = {
 
 export default function Footer() {
   return (
-    <footer className="relative bg-[#0a1a33] text-slate-400 mt-8 pt-16 pb-12 text-xs rounded-t-[32px] shadow-[0_-6px_0_#14305c,0_-24px_48px_rgba(10,26,51,.25)] overflow-hidden">
+    <footer className="relative bg-[#092228] text-slate-400 mt-8 pt-16 pb-12 text-xs rounded-t-[32px] shadow-[0_-6px_0_#04141a,0_-24px_48px_rgba(0,0,0,.3)] border-t border-[rgba(135,148,139,.25)] overflow-hidden">
       <div aria-hidden className="iso-grid absolute inset-0 opacity-60 pointer-events-none" />
       <div className="container relative mx-auto px-4 sm:px-6 lg:px-8">
         
@@ -36,7 +36,7 @@ export default function Footer() {
           {/* Brand Info (2 cols) */}
           <div className="lg:col-span-2 space-y-4">
             <Link href="/" className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-orange-500 to-amber-500 flex items-center justify-center text-white shadow-[0_3px_0_#a63e12]">
+              <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-orange-500 to-amber-500 flex items-center justify-center text-white shadow-[0_3px_0_#2f8f6e]">
                 <Car className="w-5 h-5 stroke-[2.2]" />
               </div>
               <span className="font-display text-xl font-extrabold text-white tracking-tight">CarMandi</span>

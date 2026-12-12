@@ -177,7 +177,7 @@ export default function ReviewInspectionPage({
               </div>
               <div>
                 <span className="text-slate-400 block text-[10px] font-bold uppercase">Demand Price</span>
-                <span className="font-extrabold text-[#0f2547]">
+                <span className="font-extrabold text-[#f0f5f0]">
                   PKR {Number(listing.demand_price).toLocaleString()}
                 </span>
               </div>

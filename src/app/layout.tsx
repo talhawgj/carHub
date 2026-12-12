@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
-import { Inter, Sora } from "next/font/google";
+import { Bricolage_Grotesque, Hanken_Grotesk } from "next/font/google";
 import { AuthProvider } from "@/lib/authContext";
 import QueryProvider from "@/components/QueryProvider";
 import AppShell from "@/components/AppShell";
 import { ToastProvider } from "@/components/ui/Toast";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
-const sora = Sora({ subsets: ["latin"], variable: "--font-sora", display: "swap" });
+const hanken = Hanken_Grotesk({ subsets: ["latin"], variable: "--font-hanken", display: "swap" });
+const bricolage = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-bricolage", display: "swap" });
 
 export const metadata: Metadata = {
   title: "CarMandi | Transparent Car Auctions & Verified Marketplace",
@@ -17,8 +17,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`h-full scroll-smooth ${inter.variable} ${sora.variable}`}>
-      <body className="min-h-full flex flex-col text-slate-900 antialiased selection:bg-orange-500 selection:text-white">
+    <html lang="en" className={`h-full scroll-smooth ${hanken.variable} ${bricolage.variable}`}>
+      <body className="min-h-full flex flex-col antialiased selection:bg-[#86e0bc] selection:text-[#06231c]">
         <QueryProvider>
           <AuthProvider>
             <ToastProvider>

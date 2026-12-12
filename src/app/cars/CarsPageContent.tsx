@@ -29,33 +29,33 @@ function CarCard({ car }: { car: Car }) {
   return (
     <Link href={`/cars/${car.id}`} style={{ display: 'block' }}>
       <div className="car-card" style={{ height: '100%' }}>
-        <div style={{ position: 'relative', height: 185, background: '#e5e7eb', overflow: 'hidden' }}>
+        <div style={{ position: 'relative', height: 185, background: '#21505a', overflow: 'hidden' }}>
           {img ? (
             <img src={img} alt={`${car.year} ${car.make} ${car.model}`}
               style={{ width: '100%', height: '100%', objectFit: 'cover', transition: 'transform .4s' }}
               onMouseEnter={e => (e.currentTarget.style.transform = 'scale(1.05)')}
               onMouseLeave={e => (e.currentTarget.style.transform = 'scale(1)')} />
           ) : (
-            <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '2.5rem', color: '#9ca3af' }}>🚗</div>
+            <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '2.5rem', color: '#86a8a6' }}>🚗</div>
           )}
           <div style={{ position: 'absolute', top: 8, left: 8, display: 'flex', gap: 5 }}>
             {car.tags?.includes('Featured') && <span className="badge badge-orange">Featured</span>}
             {car.condition === 'new' && <span className="badge badge-navy">New</span>}
           </div>
-          <button onClick={toggleSave} style={{ position: 'absolute', top: 8, right: 8, width: 30, height: 30, borderRadius: '50%', background: 'rgba(255,255,255,.95)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '.9rem', boxShadow: '0 2px 6px rgba(0,0,0,.15)' }}>
+          <button onClick={toggleSave} style={{ position: 'absolute', top: 8, right: 8, width: 30, height: 30, borderRadius: '50%', background: '#153a41', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '.9rem', boxShadow: '0 2px 6px rgba(0,0,0,.15)' }}>
             {saved ? '❤️' : '🤍'}
           </button>
         </div>
         <div style={{ padding: '12px 14px 14px', flex: 1, display: 'flex', flexDirection: 'column' }}>
-          <h3 style={{ fontWeight: 700, fontSize: '.95rem', color: '#111827', marginBottom: 6 }}>{car.year} {car.make} {car.model}</h3>
+          <h3 style={{ fontWeight: 700, fontSize: '.95rem', color: '#f0f5f0', marginBottom: 6 }}>{car.year} {car.make} {car.model}</h3>
           <div style={{ display: 'flex', gap: 10, marginBottom: 10, padding: '6px 0', borderTop: '1px solid #f3f4f6', borderBottom: '1px solid #f3f4f6' }}>
-            <div style={{ fontSize: '.72rem', color: '#6b7280', display: 'flex', alignItems: 'center', gap: 3 }}>📏 {car.mileage ? `${(car.mileage/1000).toFixed(0)}k km` : '—'}</div>
-            <div style={{ fontSize: '.72rem', color: '#6b7280', display: 'flex', alignItems: 'center', gap: 3 }}>⛽ {car.fuelType || '—'}</div>
-            <div style={{ fontSize: '.72rem', color: '#6b7280', display: 'flex', alignItems: 'center', gap: 3 }}>⚙️ {car.transmission?.charAt(0).toUpperCase()}</div>
+            <div style={{ fontSize: '.72rem', color: '#9fbbb8', display: 'flex', alignItems: 'center', gap: 3 }}>📏 {car.mileage ? `${(car.mileage/1000).toFixed(0)}k km` : '—'}</div>
+            <div style={{ fontSize: '.72rem', color: '#9fbbb8', display: 'flex', alignItems: 'center', gap: 3 }}>⛽ {car.fuelType || '—'}</div>
+            <div style={{ fontSize: '.72rem', color: '#9fbbb8', display: 'flex', alignItems: 'center', gap: 3 }}>⚙️ {car.transmission?.charAt(0).toUpperCase()}</div>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <span style={{ fontWeight: 800, fontSize: '1.05rem', color: '#1b3a6b' }}>Rs. {car.price.toLocaleString()}</span>
-            <span style={{ fontSize: '.72rem', background: '#f3f4f6', color: '#374151', padding: '2px 8px', borderRadius: 999, fontWeight: 600, textTransform: 'capitalize' }}>{car.condition}</span>
+            <span style={{ fontWeight: 800, fontSize: '1.05rem', color: '#86e0bc' }}>Rs. {car.price.toLocaleString()}</span>
+            <span style={{ fontSize: '.72rem', background: '#1a4750', color: '#d0dfdc', padding: '2px 8px', borderRadius: 999, fontWeight: 600, textTransform: 'capitalize' }}>{car.condition}</span>
           </div>
         </div>
       </div>
@@ -128,19 +128,19 @@ export function CarsPageContent() {
   const FilterSidebar = () => (
     <div className="slab" style={{ padding: 20 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-        <h2 style={{ fontWeight: 700, fontSize: '1rem', color: '#111827' }}>Filters</h2>
-        <button onClick={clearAll} style={{ color: '#e8612c', fontSize: '.8rem', fontWeight: 600 }}>Clear All</button>
+        <h2 style={{ fontWeight: 700, fontSize: '1rem', color: '#f0f5f0' }}>Filters</h2>
+        <button onClick={clearAll} style={{ color: '#86e0bc', fontSize: '.8rem', fontWeight: 600 }}>Clear All</button>
       </div>
 
       {/* Search */}
       <div style={{ marginBottom: 16 }}>
-        <label style={{ display: 'block', fontSize: '.8rem', fontWeight: 600, color: '#374151', marginBottom: 6 }}>Search</label>
+        <label style={{ display: 'block', fontSize: '.8rem', fontWeight: 600, color: '#d0dfdc', marginBottom: 6 }}>Search</label>
         <input className="form-input" type="text" placeholder="Make, model, keyword..." value={searchTerm} onChange={e => setSearchTerm(e.target.value)} />
       </div>
 
       {/* Category */}
       <div style={{ marginBottom: 16 }}>
-        <label style={{ display: 'block', fontSize: '.8rem', fontWeight: 600, color: '#374151', marginBottom: 8 }}>Body Type</label>
+        <label style={{ display: 'block', fontSize: '.8rem', fontWeight: 600, color: '#d0dfdc', marginBottom: 8 }}>Body Type</label>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
           {CATEGORIES.map(c => (
             <button key={c} onClick={() => setCategory(category === c ? '' : c)}
@@ -154,7 +154,7 @@ export function CarsPageContent() {
 
       {/* Condition */}
       <div style={{ marginBottom: 16 }}>
-        <label style={{ display: 'block', fontSize: '.8rem', fontWeight: 600, color: '#374151', marginBottom: 8 }}>Condition</label>
+        <label style={{ display: 'block', fontSize: '.8rem', fontWeight: 600, color: '#d0dfdc', marginBottom: 8 }}>Condition</label>
         <div style={{ display: 'flex', gap: 6 }}>
           {CONDITIONS.map(c => (
             <button key={c} onClick={() => setCondition(condition === c ? '' : c)}
@@ -168,7 +168,7 @@ export function CarsPageContent() {
 
       {/* Transmission */}
       <div style={{ marginBottom: 16 }}>
-        <label style={{ display: 'block', fontSize: '.8rem', fontWeight: 600, color: '#374151', marginBottom: 8 }}>Transmission</label>
+        <label style={{ display: 'block', fontSize: '.8rem', fontWeight: 600, color: '#d0dfdc', marginBottom: 8 }}>Transmission</label>
         <div style={{ display: 'flex', gap: 6 }}>
           {TRANSMISSIONS.map(t => (
             <button key={t} onClick={() => setTransmission(transmission === t ? '' : t)}
@@ -182,7 +182,7 @@ export function CarsPageContent() {
 
       {/* Fuel Type */}
       <div style={{ marginBottom: 16 }}>
-        <label style={{ display: 'block', fontSize: '.8rem', fontWeight: 600, color: '#374151', marginBottom: 8 }}>Fuel Type</label>
+        <label style={{ display: 'block', fontSize: '.8rem', fontWeight: 600, color: '#d0dfdc', marginBottom: 8 }}>Fuel Type</label>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
           {FUEL_TYPES.map(f => (
             <button key={f} onClick={() => setFuelType(fuelType === f ? '' : f)}
@@ -196,7 +196,7 @@ export function CarsPageContent() {
 
       {/* Price Range */}
       <div style={{ marginBottom: 16 }}>
-        <label style={{ display: 'block', fontSize: '.8rem', fontWeight: 600, color: '#374151', marginBottom: 8 }}>Price Range (Rs.)</label>
+        <label style={{ display: 'block', fontSize: '.8rem', fontWeight: 600, color: '#d0dfdc', marginBottom: 8 }}>Price Range (Rs.)</label>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
           <input className="form-input" type="number" placeholder="Min" value={minPrice} onChange={e => setMinPrice(e.target.value)} />
           <input className="form-input" type="number" placeholder="Max" value={maxPrice} onChange={e => setMaxPrice(e.target.value)} />
@@ -205,7 +205,7 @@ export function CarsPageContent() {
 
       {/* Year Range */}
       <div style={{ marginBottom: 8 }}>
-        <label style={{ display: 'block', fontSize: '.8rem', fontWeight: 600, color: '#374151', marginBottom: 8 }}>Year Range</label>
+        <label style={{ display: 'block', fontSize: '.8rem', fontWeight: 600, color: '#d0dfdc', marginBottom: 8 }}>Year Range</label>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
           <select className="form-select" value={minYear} onChange={e => setMinYear(e.target.value)}>
             <option value="">From</option>
@@ -235,12 +235,12 @@ export function CarsPageContent() {
       <div className="container" style={{ paddingTop: 24 }}>
         {/* Mobile filter toggle */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-          <button onClick={() => setShowFilters(!showFilters)} style={{ background: '#1b3a6b', color: '#fff', padding: '8px 16px', borderRadius: 8, fontWeight: 600, fontSize: '.85rem', display: 'flex', alignItems: 'center', gap: 6 }}
+          <button onClick={() => setShowFilters(!showFilters)} style={{ background: '#1d4a52', color: '#fff', padding: '8px 16px', borderRadius: 8, fontWeight: 600, fontSize: '.85rem', display: 'flex', alignItems: 'center', gap: 6 }}
             className="mobile-filter-btn">
             🔧 {showFilters ? 'Hide Filters' : 'Show Filters'}
           </button>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <label style={{ fontSize: '.85rem', color: '#374151', fontWeight: 600 }}>Sort:</label>
+            <label style={{ fontSize: '.85rem', color: '#d0dfdc', fontWeight: 600 }}>Sort:</label>
             <select className="form-select" value={sortBy} onChange={e => setSortBy(e.target.value)} style={{ width: 'auto', minWidth: 160 }}>
               <option value="newest">Newest First</option>
               <option value="price-low">Price: Low to High</option>
@@ -260,10 +260,10 @@ export function CarsPageContent() {
           {/* Mobile overlay */}
           {showFilters && (
             <div style={{ position: 'fixed', inset: 0, zIndex: 100, background: 'rgba(0,0,0,.5)', display: 'flex', alignItems: 'flex-start' }} onClick={() => setShowFilters(false)} className="mobile-filter-overlay">
-              <div style={{ background: '#fff', width: '85%', maxWidth: 360, height: '100vh', overflowY: 'auto', padding: 20 }} onClick={e => e.stopPropagation()}>
+              <div style={{ background: '#153a41', width: '85%', maxWidth: 360, height: '100vh', overflowY: 'auto', padding: 20 }} onClick={e => e.stopPropagation()}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 16 }}>
                   <h2 style={{ fontWeight: 700 }}>Filters</h2>
-                  <button onClick={() => setShowFilters(false)} style={{ color: '#374151', fontSize: '1.2rem' }}>✕</button>
+                  <button onClick={() => setShowFilters(false)} style={{ color: '#d0dfdc', fontSize: '1.2rem' }}>✕</button>
                 </div>
                 <FilterSidebar />
               </div>
@@ -275,7 +275,7 @@ export function CarsPageContent() {
             {loading ? (
               <div style={{ textAlign: 'center', padding: '60px 0' }}>
                 <div className="spinner" style={{ margin: '0 auto' }} />
-                <p style={{ color: '#6b7280', marginTop: 16 }}>Loading vehicles...</p>
+                <p style={{ color: '#9fbbb8', marginTop: 16 }}>Loading vehicles...</p>
               </div>
             ) : filteredCars.length > 0 ? (
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: 16 }}>
@@ -284,8 +284,8 @@ export function CarsPageContent() {
             ) : (
               <div className="slab" style={{ textAlign: 'center', padding: '60px 20px' }}>
                 <div style={{ fontSize: '3rem', marginBottom: 12 }}>🔍</div>
-                <p style={{ color: '#374151', fontWeight: 600, marginBottom: 8 }}>No vehicles match your filters</p>
-                <button onClick={clearAll} style={{ color: '#e8612c', fontWeight: 600, fontSize: '.875rem' }}>Clear all filters</button>
+                <p style={{ color: '#d0dfdc', fontWeight: 600, marginBottom: 8 }}>No vehicles match your filters</p>
+                <button onClick={clearAll} style={{ color: '#86e0bc', fontWeight: 600, fontSize: '.875rem' }}>Clear all filters</button>
               </div>
             )}
           </div>

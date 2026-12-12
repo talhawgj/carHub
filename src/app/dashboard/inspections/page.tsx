@@ -63,16 +63,16 @@ export default function DashboardInspectionsPage() {
   return (
     <div className="p-6 max-w-5xl mx-auto">
       <div className="mb-8">
-        <h1 className="text-2xl font-bold text-[#0f2547]">My Inspections</h1>
+        <h1 className="text-2xl font-bold text-[#f0f5f0]">My Inspections</h1>
         <p className="text-gray-500 mt-1">Track your Autofy 200-point inspection history</p>
       </div>
 
       {/* What is Autofy banner */}
-      <div className="bg-gradient-to-r from-[#0f2547] to-[#1a3a6b] rounded-2xl p-6 mb-8 text-white">
+      <div className="bg-gradient-to-r from-[#0d2c33] to-[#1d4a52] rounded-2xl p-6 mb-8 text-white">
         <div className="flex flex-col md:flex-row md:items-center gap-4">
           <div className="flex-1">
             <div className="flex items-center gap-2 mb-2">
-              <span className="text-[#e8612c] font-bold text-lg">Autofy</span>
+              <span className="text-[#86e0bc] font-bold text-lg">Autofy</span>
               <span className="text-xs px-2 py-0.5 bg-white/20 rounded-full">200-point Inspection</span>
             </div>
             <p className="text-white/80 text-sm">
@@ -82,7 +82,7 @@ export default function DashboardInspectionsPage() {
           </div>
           <a
             href="/car-inspection"
-            className="flex-shrink-0 px-5 py-2.5 bg-[#e8612c] text-white rounded-xl font-semibold text-sm hover:bg-[#d4521e] transition-colors text-center"
+            className="flex-shrink-0 px-5 py-2.5 bg-[#86e0bc] text-white rounded-xl font-semibold text-sm hover:bg-[#6fcba6] transition-colors text-center"
           >
             Book Inspection
           </a>
@@ -96,7 +96,7 @@ export default function DashboardInspectionsPage() {
             key={f}
             onClick={() => setFilter(f)}
             className={`px-4 py-2.5 text-sm font-medium capitalize border-b-2 transition-colors ${
-              filter === f ? 'border-[#e8612c] text-[#e8612c]' : 'border-transparent text-gray-500 hover:text-gray-700'
+              filter === f ? 'border-[#86e0bc] text-[#86e0bc]' : 'border-transparent text-gray-500 hover:text-gray-700'
             }`}
           >
             {f}
@@ -118,8 +118,8 @@ export default function DashboardInspectionsPage() {
           return (
             <div key={insp.id} className="slab border-gray-200 p-5">
               <div className="flex flex-col md:flex-row md:items-start gap-4">
-                <div className="w-12 h-12 rounded-xl bg-[#0f2547]/5 flex items-center justify-center flex-shrink-0">
-                  <Car className="w-6 h-6 text-[#0f2547]" />
+                <div className="w-12 h-12 rounded-xl bg-[#0d2c33]/5 flex items-center justify-center flex-shrink-0">
+                  <Car className="w-6 h-6 text-[#f0f5f0]" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex flex-wrap items-start justify-between gap-2 mb-3">

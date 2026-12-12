@@ -76,7 +76,7 @@ export default function AdminLayout({
       <aside
         className={`${
           sidebarOpen ? 'w-64' : 'w-20'
-        } dashboard-sidebar text-white transition-all duration-300 flex flex-col z-30 hidden md:flex md:my-3 md:ml-3 rounded-3xl shadow-[0_6px_0_#050e1d,0_24px_48px_rgba(5,14,29,.35)]`}
+        } dashboard-sidebar text-white transition-all duration-300 flex flex-col z-30 hidden md:flex md:my-3 md:ml-3 rounded-3xl shadow-[0_6px_0_#04141a,0_24px_48px_rgba(0,0,0,.35)]`}
       >
         {/* Header */}
         <div className="h-16 flex items-center px-4 border-b border-white/10 justify-between">
@@ -106,7 +106,7 @@ export default function AdminLayout({
                 href={item.href}
                 className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all ${
                   active
-                    ? 'bg-orange-500 text-white shadow-[0_3px_0_#a63e12,0_8px_14px_rgba(242,107,47,.3)] -translate-y-0.5'
+                    ? 'bg-orange-500 text-white shadow-[0_3px_0_#2f8f6e,0_8px_14px_rgba(134,224,188,.3)] -translate-y-0.5'
                     : 'text-slate-400 hover:text-white hover:bg-white/10'
                 }`}
                 title={item.label}
@@ -199,7 +199,7 @@ export default function AdminLayout({
       {/* Mobile Drawer */}
       {mobileOpen && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex md:hidden">
-          <div className="w-72 bg-[#0c182b] text-white h-full p-4 flex flex-col justify-between">
+          <div className="w-72 bg-[#071b20] text-white h-full p-4 flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between pb-4 border-b border-white/10 mb-4">
                 <span className="font-bold text-sm">CarMandi Admin</span>
@@ -213,7 +213,7 @@ export default function AdminLayout({
                     key={item.href}
                     href={item.href}
                     onClick={() => setMobileOpen(false)}
-                    className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-slate-300 hover:bg-white/10"
+                    className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-[#b8ccc9] hover:bg-white/10"
                   >
                     <item.icon className="w-4 h-4" />
                     <span>{item.label}</span>

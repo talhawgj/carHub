@@ -41,7 +41,7 @@ export default function AdminInquiriesPage() {
   return (
     <div className="p-6 max-w-5xl mx-auto">
       <div className="mb-8">
-        <h1 className="text-2xl font-bold text-[#0f2547]">Contact Inquiries</h1>
+        <h1 className="text-2xl font-bold text-[#f0f5f0]">Contact Inquiries</h1>
         <p className="text-gray-500 mt-1">Manage buyer inquiries and follow-ups</p>
       </div>
 
@@ -74,13 +74,13 @@ export default function AdminInquiriesPage() {
             placeholder="Search by buyer or vehicle..."
             value={search}
             onChange={e => setSearch(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#e8612c]"
+            className="w-full pl-9 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#86e0bc]"
           />
         </div>
         <select
           value={statusFilter}
           onChange={e => setStatusFilter(e.target.value as typeof statusFilter)}
-          className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#e8612c]"
+          className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#86e0bc]"
         >
           <option value="all">All Status</option>
           <option value="new">New</option>
@@ -128,7 +128,7 @@ export default function AdminInquiriesPage() {
                   </div>
                   <p className="text-sm text-gray-600 line-clamp-1">{inquiry.message}</p>
                 </div>
-                <Eye className={`w-4 h-4 flex-shrink-0 transition-colors ${isExpanded ? 'text-[#e8612c]' : 'text-gray-300'}`} />
+                <Eye className={`w-4 h-4 flex-shrink-0 transition-colors ${isExpanded ? 'text-[#86e0bc]' : 'text-[#b8ccc9]'}`} />
               </div>
 
               {isExpanded && (
@@ -141,11 +141,11 @@ export default function AdminInquiriesPage() {
                     <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Contact</p>
                     <div className="flex items-center gap-2 text-sm text-gray-700">
                       <Mail className="w-4 h-4 text-gray-400" />
-                      <a href={`mailto:${inquiry.buyerEmail}`} className="hover:text-[#e8612c] hover:underline">{inquiry.buyerEmail}</a>
+                      <a href={`mailto:${inquiry.buyerEmail}`} className="hover:text-[#86e0bc] hover:underline">{inquiry.buyerEmail}</a>
                     </div>
                     <div className="flex items-center gap-2 text-sm text-gray-700">
                       <Phone className="w-4 h-4 text-gray-400" />
-                      <a href={`tel:${inquiry.buyerPhone}`} className="hover:text-[#e8612c] hover:underline">{inquiry.buyerPhone}</a>
+                      <a href={`tel:${inquiry.buyerPhone}`} className="hover:text-[#86e0bc] hover:underline">{inquiry.buyerPhone}</a>
                     </div>
                     <div className="flex gap-2 pt-2">
                       {inquiry.status !== 'contacted' && (

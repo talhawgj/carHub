@@ -46,12 +46,12 @@ export default function Navbar() {
           
           {/* Brand Logo */}
           <Link href="/" className="flex items-center gap-3 group whitespace-nowrap shrink-0">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#e8612c] to-amber-500 flex items-center justify-center text-white shadow-[0_3px_0_#a63e12,0_8px_16px_rgba(242,107,47,.35)] group-hover:-translate-y-0.5 transition-transform">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#86e0bc] to-amber-500 flex items-center justify-center text-white shadow-[0_3px_0_#2f8f6e,0_8px_16px_rgba(134,224,188,.35)] group-hover:-translate-y-0.5 transition-transform">
               <Car className="w-6 h-6 stroke-[2.2]" />
             </div>
             <div>
               <div className="flex items-center gap-1.5">
-                <span className="font-display text-xl font-extrabold text-[#0a1a33] tracking-tight">CarMandi</span>
+                <span className="font-display text-xl font-extrabold text-[#f0f5f0] tracking-tight">CarMandi</span>
                 <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-orange-100 text-orange-700 border border-orange-200 uppercase tracking-widest">
                   Live
                 </span>
@@ -74,7 +74,7 @@ export default function Navbar() {
                   aria-current={active ? 'page' : undefined}
                   className={`site-nav-link flex items-center gap-1.5 whitespace-nowrap px-3 py-2 rounded-lg text-sm font-semibold transition-all duration-150 ${
                     active
-                      ? 'well text-[#0a1a33]'
+                      ? 'well text-[#f0f5f0]'
                       : 'hover:bg-slate-900/5'
                   }`}
                 >
@@ -179,7 +179,7 @@ export default function Navbar() {
                   href={link.href}
                   onClick={() => setOpen(false)}
                   className={`flex items-center justify-between px-3.5 py-2.5 rounded-lg text-sm font-semibold ${
-                    active ? 'well text-[#0a1a33] font-bold' : 'text-slate-700 hover:bg-slate-900/5'
+                    active ? 'well text-[#f0f5f0] font-bold' : 'text-slate-700 hover:bg-slate-900/5'
                   }`}
                 >
                   <div className="flex items-center gap-2.5">

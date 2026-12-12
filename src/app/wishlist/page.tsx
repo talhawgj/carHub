@@ -16,44 +16,44 @@ function CarCard({ car, onRemove }: { car: Car, onRemove: (id: string) => void }
     <Link href={`/cars/${car.id}`} style={{ display: 'block', textDecoration: 'none' }}>
       <div className="car-card" style={{ height: '100%' }}>
         {/* Image */}
-        <div style={{ position: 'relative', height: 185, background: '#e5e7eb', overflow: 'hidden' }}>
+        <div style={{ position: 'relative', height: 185, background: '#21505a', overflow: 'hidden' }}>
           {img ? (
             <img src={img} alt={`${car.year} ${car.make} ${car.model}`} style={{ width: '100%', height: '100%', objectFit: 'cover', transition: 'transform .4s' }}
               onMouseEnter={e => (e.currentTarget.style.transform = 'scale(1.05)')}
               onMouseLeave={e => (e.currentTarget.style.transform = 'scale(1)')} />
           ) : (
-            <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '2.5rem', color: '#9ca3af' }}>🚗</div>
+            <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '2.5rem', color: '#86a8a6' }}>🚗</div>
           )}
           <div style={{ position: 'absolute', top: 8, left: 8, display: 'flex', gap: 5 }}>
             {car.tags?.includes('Featured') && <span className="badge badge-orange">Featured</span>}
           </div>
-          <button onClick={(e) => { e.preventDefault(); e.stopPropagation(); onRemove(car.id); }} style={{ position: 'absolute', top: 8, right: 8, width: 30, height: 30, borderRadius: '50%', background: 'rgba(255,255,255,.95)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '.9rem', boxShadow: '0 2px 6px rgba(0,0,0,.15)', color: '#dc2626' }}>
+          <button onClick={(e) => { e.preventDefault(); e.stopPropagation(); onRemove(car.id); }} style={{ position: 'absolute', top: 8, right: 8, width: 30, height: 30, borderRadius: '50%', background: '#153a41', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '.9rem', boxShadow: '0 2px 6px rgba(0,0,0,.15)', color: '#fb7185' }}>
             🗑️
           </button>
         </div>
 
         {/* Body */}
         <div style={{ padding: '12px 14px 14px', flex: 1, display: 'flex', flexDirection: 'column' }}>
-          <h3 style={{ fontWeight: 700, fontSize: '.95rem', color: '#111827', marginBottom: 6 }}>
+          <h3 style={{ fontWeight: 700, fontSize: '.95rem', color: '#f0f5f0', marginBottom: 6 }}>
             {car.year} {car.make} {car.model}
           </h3>
           {/* Specs row */}
           <div style={{ display: 'flex', gap: 10, marginBottom: 10, padding: '6px 0', borderTop: '1px solid #f3f4f6', borderBottom: '1px solid #f3f4f6' }}>
-            <div style={{ fontSize: '.72rem', color: '#6b7280', display: 'flex', alignItems: 'center', gap: 3 }}>
+            <div style={{ fontSize: '.72rem', color: '#9fbbb8', display: 'flex', alignItems: 'center', gap: 3 }}>
               📏 {car.mileage ? `${(car.mileage/1000).toFixed(0)}k km` : '—'}
             </div>
-            <div style={{ fontSize: '.72rem', color: '#6b7280', display: 'flex', alignItems: 'center', gap: 3 }}>
+            <div style={{ fontSize: '.72rem', color: '#9fbbb8', display: 'flex', alignItems: 'center', gap: 3 }}>
               ⛽ {car.fuelType || '—'}
             </div>
-            <div style={{ fontSize: '.72rem', color: '#6b7280', display: 'flex', alignItems: 'center', gap: 3 }}>
+            <div style={{ fontSize: '.72rem', color: '#9fbbb8', display: 'flex', alignItems: 'center', gap: 3 }}>
               ⚙️ {car.transmission?.charAt(0).toUpperCase()}
             </div>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <span style={{ fontWeight: 800, fontSize: '1.05rem', color: '#1b3a6b' }}>
+            <span style={{ fontWeight: 800, fontSize: '1.05rem', color: '#86e0bc' }}>
               Rs. {car.price.toLocaleString()}
             </span>
-            <span style={{ fontSize: '.72rem', background: '#f3f4f6', color: '#374151', padding: '2px 8px', borderRadius: 999, fontWeight: 600, textTransform: 'capitalize' }}>
+            <span style={{ fontSize: '.72rem', background: '#1a4750', color: '#d0dfdc', padding: '2px 8px', borderRadius: 999, fontWeight: 600, textTransform: 'capitalize' }}>
               {car.condition}
             </span>
           </div>

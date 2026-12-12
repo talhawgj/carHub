@@ -89,7 +89,7 @@ export default function UserDashboardOverview() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-7 border-b border-slate-200 gap-4">
         <div>
           <p className="dashboard-kicker mb-2">Your CarMandi workspace</p>
-          <h1 className="text-3xl sm:text-4xl font-black text-[#10294d] tracking-tight">
+          <h1 className="text-3xl sm:text-4xl font-black text-[#f0f5f0] tracking-tight">
             Good to see you, {user?.name?.split(' ')[0] || 'there'}
           </h1>
           <p className="text-xs text-slate-500 mt-1">
@@ -113,12 +113,12 @@ export default function UserDashboardOverview() {
             <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
               Total Listed Cars
             </p>
-            <p className="text-3xl font-black text-[#0f2547] mt-1">
+            <p className="text-3xl font-black text-[#f0f5f0] mt-1">
               {stats.totalListings}
             </p>
             <p className="text-[10px] text-slate-400 mt-1">In your garage</p>
           </div>
-          <div className="w-12 h-12 rounded-2xl bg-blue-50 text-[#0f2547] flex items-center justify-center">
+          <div className="w-12 h-12 rounded-2xl bg-blue-50 text-[#f0f5f0] flex items-center justify-center">
             <Car className="w-6 h-6 stroke-[2.2]" />
           </div>
         </div>
@@ -232,7 +232,7 @@ export default function UserDashboardOverview() {
 
             {recentListings.length === 0 ? (
               <div className="text-center py-10">
-                <Car className="w-10 h-10 text-slate-300 mx-auto mb-2" />
+                <Car className="w-10 h-10 text-[#b8ccc9] mx-auto mb-2" />
                 <h4 className="text-sm font-bold text-slate-800">No vehicles listed yet</h4>
                 <p className="text-xs text-slate-400 mt-0.5 mb-4">
                   Put your first car up for live auction on CarMandi.
