@@ -13,7 +13,7 @@ export default function AdminLoginPage() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const { user, isAdmin, signIn } = useAuth();
+  const { user, isAdmin, loading: authLoading, signIn, signOut } = useAuth();
   const router = useRouter();
 
   // Redirect if already logged in as admin
@@ -58,6 +58,18 @@ export default function AdminLoginPage() {
               Sign in with administrative credentials to access platform governance
             </p>
           </div>
+
+          {!authLoading && user && !isAdmin && (
+            <div className="p-3.5 bg-amber-50 border border-amber-200 rounded-xl text-amber-800 text-xs space-y-2">
+              <p className="font-bold">
+                You&apos;re signed in as {user.email || 'this account'}, which doesn&apos;t have admin access.
+              </p>
+              <p>An administrator must give this account the admin role. You can also sign in with a different account.</p>
+              <button type="button" onClick={() => signOut()} className="font-extrabold underline">
+                Sign out
+              </button>
+            </div>
+          )}
 
           {error && (
             <div className="p-3.5 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 text-xs font-bold">

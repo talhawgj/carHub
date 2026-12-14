@@ -63,27 +63,30 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
-  if (isAdmin) {
-    let allowed = false;
-    if (user) {
-      const { data: profile } = await supabase
-        .from('profiles')
-        .select('role')
-        .eq('id', user.id)
-        .maybeSingle();
-      allowed = profile?.role === 'admin' || profile?.role === 'inspector';
-    }
-    if (!allowed) {
-      return NextResponse.redirect(new URL('/admin-login', request.url));
-    }
+  // Staff = admin or inspector, according to the profiles table (not user metadata).
+  let isStaff = false;
+  if (user && (isAdmin || pathname === '/admin-login')) {
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('role')
+      .eq('id', user.id)
+      .maybeSingle();
+    isStaff = profile?.role === 'admin' || profile?.role === 'inspector';
+  }
+
+  if (isAdmin && !isStaff) {
+    return NextResponse.redirect(new URL('/admin-login', request.url));
   }
 
   // --- Auth routes: redirect logged-in users away ---
-  const isAuthRoute = pathname === '/login' || pathname === '/signup' || pathname === '/admin-login';
-  if (isAuthRoute && session) {
-    // Redirect admins to /admin, everyone else to /dashboard
-    const dest = pathname === '/admin-login' ? '/admin' : '/dashboard';
-    return NextResponse.redirect(new URL(dest, request.url));
+  if (session) {
+    if (pathname === '/admin-login') {
+      // Only bounce real staff to /admin. A signed-in non-admin must be allowed to
+      // see the login page, otherwise /admin <-> /admin-login redirect forever.
+      if (isStaff) return NextResponse.redirect(new URL('/admin', request.url));
+    } else if (pathname === '/login' || pathname === '/signup') {
+      return NextResponse.redirect(new URL('/dashboard', request.url));
+    }
   }
 
   return response;
