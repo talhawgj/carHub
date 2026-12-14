@@ -87,7 +87,7 @@ export function AuctionCard({ auction }: { auction: AuctionCardData }) {
     <Tilt max={4} className="h-full">
       <div className="group slab slab-hover overflow-hidden flex flex-col h-full">
         {/* Media */}
-        <div className="relative h-52 bg-slate-200 overflow-hidden">
+        <div className="relative h-44 sm:h-52 bg-slate-200 overflow-hidden">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={displayImage}
@@ -104,7 +104,7 @@ export function AuctionCard({ auction }: { auction: AuctionCardData }) {
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20 pointer-events-none" />
 
-          <div className="absolute top-3 left-3 right-3 flex items-center justify-between pointer-events-none">
+          <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 pointer-events-none">
             <span className="chip-3d" style={{ color: '#a6ecd0' }}>
               <Flame className="w-3.5 h-3.5" />
               Live Auction
@@ -115,18 +115,18 @@ export function AuctionCard({ auction }: { auction: AuctionCardData }) {
             </span>
           </div>
 
-          <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between text-white text-xs font-semibold">
-            <span className="glass !shadow-none inline-flex items-center gap-1 px-2.5 py-1 rounded-lg">
-              <MapPin className="w-3 h-3" /> {auction.city}
+          <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2 text-white text-xs font-semibold">
+            <span className="glass !shadow-none inline-flex min-w-0 items-center gap-1 px-2.5 py-1 rounded-lg"><span className="sr-only">City:</span>
+              <MapPin className="w-3 h-3 shrink-0" /> <span className="truncate">{auction.city}</span>
             </span>
-            <span className="glass !shadow-none px-2.5 py-1 rounded-lg tabular">{auction.bidCount} bids</span>
+            <span className="glass !shadow-none shrink-0 px-2.5 py-1 rounded-lg tabular">{auction.bidCount} bids</span>
           </div>
         </div>
 
         {/* Body */}
-        <div className="p-5 flex-1 flex flex-col justify-between gap-4">
+        <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-4">
           <div>
-            <h3 className="font-extrabold text-slate-900 text-lg tracking-tight line-clamp-1">
+            <h3 className="font-extrabold text-slate-900 text-base sm:text-lg tracking-tight line-clamp-2 sm:line-clamp-1">
               {auction.year} {auction.make} {auction.model}
             </h3>
             <p className="text-xs font-medium text-slate-500 line-clamp-1">
@@ -138,7 +138,7 @@ export function AuctionCard({ auction }: { auction: AuctionCardData }) {
             <div className="well p-3 space-y-2">
               <div>
                 <p className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Current bid</p>
-                <p className="font-display text-xl font-extrabold text-[#f0f5f0] tabular">
+                <p className="font-display text-lg sm:text-xl font-extrabold text-[#f0f5f0] tabular">
                   PKR {(auction.currentBid || 0).toLocaleString()}
                 </p>
               </div>

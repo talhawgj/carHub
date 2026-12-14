@@ -8,6 +8,7 @@ import { CardSkeleton } from '@/components/ui/Skeleton';
 import { normalizeCarsFromDb } from '@/lib/carTransform';
 import { getSupabaseClient } from '@/lib/supabase';
 import type { Car } from '@/types';
+import { usePagination, Pagination } from '@/components/ui/Pagination';
 
 function CarCard({ car, onRemove }: { car: Car, onRemove: (id: string) => void }) {
   const img = car.images?.[car.primary_image_index || 0];
@@ -96,6 +97,8 @@ export default function WishlistPage() {
     fetchWishlistCars();
   }, []);
 
+  const pg = usePagination(wishlistCars, 12);
+
   const removeFromWishlist = (carId: string) => {
     const wishlist = JSON.parse(localStorage.getItem('wishlist') || '[]');
     const updated = wishlist.filter((id: string) => id !== carId);
@@ -120,15 +123,18 @@ export default function WishlistPage() {
 
       <div className="container" style={{ paddingTop: 32 }}>
         {loading ? (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: 20 }} role="status" aria-label="Loading">
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 240px), 1fr))', gap: 16 }} role="status" aria-label="Loading">
             {[0, 1, 2, 3].map((n) => <CardSkeleton key={n} />)}
           </div>
         ) : wishlistCars.length > 0 ? (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: 20 }}>
-            {wishlistCars.map((car) => (
-              <CarCard key={car.id} car={car} onRemove={removeFromWishlist} />
-            ))}
-          </div>
+          <>
+            <div id={pg.anchorId} className="scroll-mt-28" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 240px), 1fr))', gap: 16 }}>
+              {pg.pageItems.map((car) => (
+                <CarCard key={car.id} car={car} onRemove={removeFromWishlist} />
+              ))}
+            </div>
+            <Pagination page={pg.page} totalPages={pg.totalPages} total={pg.total} from={pg.from} to={pg.to} onChange={pg.setPage} label="vehicles" />
+          </>
         ) : (
           <EmptyState
             icon={Heart}

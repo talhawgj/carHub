@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useAuth } from '@/lib/authContext';
+import { PasswordInput } from '@/components/ui/PasswordInput';
 import { User, Bell, Shield, Smartphone, Mail, Save, Loader2 } from 'lucide-react';
 
 export default function SettingsPage() {
@@ -206,8 +207,7 @@ export default function SettingsPage() {
               {['Current Password', 'New Password', 'Confirm New Password'].map(label => (
                 <div key={label}>
                   <label className="block text-sm font-medium text-gray-700 mb-1">{label}</label>
-                  <input
-                    type="password"
+                  <PasswordInput
                     className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#86e0bc]"
                     placeholder="••••••••"
                   />

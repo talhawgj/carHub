@@ -496,3 +496,10 @@ button, a, [role="button"] { touch-action: manipulation; }
 @media (max-width: 767px) {
   .form-input, .form-select, input, select, textarea { font-size: 16px; }
 }
+
+/* ---------- scrolling ---------- */
+html { scroll-padding-top: 6rem; }
+/* nested scrollers shouldn't chain into the page behind them */
+.dashboard-main, .overscroll-contain { overscroll-behavior: contain; }
+/* keep media from forcing horizontal scroll on narrow phones */
+img, video, svg { max-width: 100%; }

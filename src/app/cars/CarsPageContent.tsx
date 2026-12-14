@@ -1,10 +1,12 @@
 'use client';
 import { useState, useEffect } from 'react';
+import { useScrollLock } from '@/hooks/useScrollLock';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { normalizeCarsFromDb } from '@/lib/carTransform';
 import { getSupabaseClient } from '@/lib/supabase';
 import type { Car } from '@/types';
+import { usePagination, Pagination } from '@/components/ui/Pagination';
 
 const CATEGORIES = ['hatchback', 'sedan', 'suv', 'crossover', 'van', 'coupe', 'convertible', 'truck', 'wagon'];
 const CONDITIONS = ['new', 'used', 'refurbished'];
@@ -69,6 +71,7 @@ export function CarsPageContent() {
   const [loading, setLoading] = useState(true);
   const [filteredCars, setFilteredCars] = useState<Car[]>([]);
   const [showFilters, setShowFilters] = useState(false);
+  useScrollLock(showFilters);
 
   // Filters
   const [searchTerm, setSearchTerm] = useState(searchParams.get('search') || '');
@@ -119,6 +122,12 @@ export function CarsPageContent() {
     else f.sort((a, b) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime());
     setFilteredCars(f);
   }, [cars, searchTerm, category, condition, transmission, fuelType, minPrice, maxPrice, minYear, maxYear, sortBy]);
+
+  const pg = usePagination(
+    filteredCars,
+    12,
+    [searchTerm, category, condition, transmission, fuelType, minPrice, maxPrice, minYear, maxYear, sortBy].join('|')
+  );
 
   const clearAll = () => {
     setSearchTerm(''); setCategory(''); setCondition(''); setTransmission('');
@@ -254,18 +263,18 @@ export function CarsPageContent() {
         <div style={{ display: 'grid', gridTemplateColumns: '260px 1fr', gap: 20, alignItems: 'start' }} className="cars-layout">
           {/* Sidebar */}
           <div className="filters-sidebar">
-            <FilterSidebar />
+            {FilterSidebar()}
           </div>
 
           {/* Mobile overlay */}
           {showFilters && (
             <div style={{ position: 'fixed', inset: 0, zIndex: 100, background: 'rgba(0,0,0,.5)', display: 'flex', alignItems: 'flex-start' }} onClick={() => setShowFilters(false)} className="mobile-filter-overlay">
-              <div style={{ background: '#153a41', width: '85%', maxWidth: 360, height: '100vh', overflowY: 'auto', padding: 20 }} onClick={e => e.stopPropagation()}>
+              <div style={{ background: '#153a41', width: '85%', maxWidth: 360, height: '100dvh', overflowY: 'auto', overscrollBehavior: 'contain', padding: 20 }} onClick={e => e.stopPropagation()}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 16 }}>
                   <h2 style={{ fontWeight: 700 }}>Filters</h2>
                   <button onClick={() => setShowFilters(false)} style={{ color: '#d0dfdc', fontSize: '1.2rem' }}>✕</button>
                 </div>
-                <FilterSidebar />
+                {FilterSidebar()}
               </div>
             </div>
           )}
@@ -278,9 +287,12 @@ export function CarsPageContent() {
                 <p style={{ color: '#9fbbb8', marginTop: 16 }}>Loading vehicles...</p>
               </div>
             ) : filteredCars.length > 0 ? (
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: 16 }}>
-                {filteredCars.map(car => <CarCard key={car.id} car={car} />)}
-              </div>
+              <>
+                <div id={pg.anchorId} className="scroll-mt-28" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 240px), 1fr))', gap: 16 }}>
+                  {pg.pageItems.map(car => <CarCard key={car.id} car={car} />)}
+                </div>
+                <Pagination page={pg.page} totalPages={pg.totalPages} total={pg.total} from={pg.from} to={pg.to} onChange={pg.setPage} label="vehicles" />
+              </>
             ) : (
               <div className="slab" style={{ textAlign: 'center', padding: '60px 20px' }}>
                 <div style={{ fontSize: '3rem', marginBottom: 12 }}>🔍</div>

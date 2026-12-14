@@ -236,13 +236,13 @@ export default function Home() {
             {KEY_METRICS.map((metric, i) => {
               const Icon = metric.icon;
               return (
-                <div key={i} data-reveal="zoom" className="slab p-5 flex items-center gap-4" style={{ translate: `0 ${i % 2 ? 8 : 0}px` }}>
+                <div key={i} data-reveal="zoom" className={`slab p-4 sm:p-5 flex flex-col items-start sm:flex-row sm:items-center gap-3 sm:gap-4 ${i % 2 ? "lg:translate-y-2" : ""}`}>
                   <div className="w-12 h-12 shrink-0 rounded-2xl bg-[#153a41] text-orange-400 flex items-center justify-center shadow-[0_4px_0_#04141a]">
                     <Icon className="w-6 h-6" />
                   </div>
                   <div>
                     <div className="font-display text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight"><CountUp to={metric.to} prefix={metric.prefix} suffix={metric.suffix} decimals={metric.decimals} /></div>
-                    <div className="text-xs font-semibold text-slate-500">{metric.label}</div>
+                    <div className="text-[11px] sm:text-xs font-semibold text-slate-500 leading-snug">{metric.label}</div>
                   </div>
                 </div>
               );
@@ -279,7 +279,7 @@ export default function Home() {
           ) : liveAuctions.length === 0 ? (
             <p className="text-center text-sm text-[#b8ccc9] py-16">No live auctions right now. Check back soon.</p>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
               {liveAuctions.map((auction) => (
                 <AuctionCard key={auction.id} auction={auction} />
               ))}
@@ -355,7 +355,7 @@ export default function Home() {
       <section className="pb-24">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <h2 data-reveal className="text-lg font-extrabold text-slate-900 mb-8 text-center">Find vehicles within your budget</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:items-end">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 lg:items-end">
             {PRICE_RANGES.map((r, i) => (
               <Link
                 key={r.label}

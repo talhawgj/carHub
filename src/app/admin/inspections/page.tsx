@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { getSupabaseClient } from '@/lib/supabase';
+import { usePagination, Pagination } from '@/components/ui/Pagination';
 import { 
   ClipboardCheck, 
   Calendar, 
@@ -96,6 +97,8 @@ export default function AdminInspectionsPage() {
     return matchSearch && matchStatus;
   });
 
+  const pg = usePagination(filtered, 10, `${search}|${filterStatus}`);
+
   return (
     <div className="space-y-6 text-slate-900">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -160,7 +163,7 @@ export default function AdminInspectionsPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {filtered.map((item) => {
+                {pg.pageItems.map((item) => {
                   const listing = item.listings;
                   const isScheduled = item.status === 'scheduled';
                   const isCompleted = item.status === 'completed';
@@ -226,6 +229,7 @@ export default function AdminInspectionsPage() {
           </div>
         )}
       </div>
+      <Pagination page={pg.page} totalPages={pg.totalPages} total={pg.total} from={pg.from} to={pg.to} onChange={pg.setPage} label="inspections" />
     </div>
   );
 }

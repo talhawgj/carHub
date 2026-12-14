@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import { useScrollLock } from '@/hooks/useScrollLock';
 import { useRouter, usePathname } from 'next/navigation';
 import { useAuth } from '@/lib/authContext';
 import Link from 'next/link';
@@ -29,6 +30,14 @@ export default function AdminLayout({
   const pathname = usePathname();
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const mainRef = useRef<HTMLElement>(null);
+
+  useScrollLock(mobileOpen);
+
+  // The content area is its own scroller, so the browser won't reset it on navigation.
+  useEffect(() => {
+    mainRef.current?.scrollTo({ top: 0 });
+  }, [pathname]);
 
   useEffect(() => {
     if (!loading && (!user || !isAdmin)) {
@@ -190,7 +199,7 @@ export default function AdminLayout({
         </header>
 
         {/* Page Content Body */}
-        <main className="dashboard-main flex-1 overflow-y-auto p-4 pb-28 sm:p-8 md:pb-10 lg:p-10">
+        <main ref={mainRef} className="dashboard-main flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 pb-28 sm:p-8 md:pb-10 lg:p-10">
           {children}
         </main>
 
@@ -198,8 +207,8 @@ export default function AdminLayout({
 
       {/* Mobile Drawer */}
       {mobileOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex md:hidden">
-          <div className="w-72 bg-[#071b20] text-white h-full p-4 flex flex-col justify-between">
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex md:hidden" onClick={() => setMobileOpen(false)}>
+          <div className="w-72 bg-[#071b20] text-white h-dvh overflow-y-auto overscroll-contain p-4 flex flex-col justify-between gap-6" onClick={(e) => e.stopPropagation()}>
             <div>
               <div className="flex items-center justify-between pb-4 border-b border-white/10 mb-4">
                 <span className="font-bold text-sm">CarMandi Admin</span>

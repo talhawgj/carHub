@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { getSupabaseClient } from '@/lib/supabase';
 import { useAuth } from '@/lib/authContext';
+import { usePagination, Pagination } from '@/components/ui/Pagination';
 import { 
   Gavel, 
   Flame, 
@@ -89,6 +90,8 @@ export default function MyBidsPage() {
   const wonBids = bids.filter(
     (b) => b.auction?.status === 'closed' && b.auction?.winner_bid_id === b.id
   );
+
+  const pg = usePagination(activeBids, 8);
 
   return (
     <div className="space-y-8 max-w-6xl mx-auto text-slate-900">
@@ -187,8 +190,8 @@ export default function MyBidsPage() {
             </Link>
           </div>
         ) : (
-          <div className="space-y-4">
-            {activeBids.map((b) => {
+          <div id={pg.anchorId} className="space-y-4 scroll-mt-4">
+            {pg.pageItems.map((b) => {
               const listing = b.auction?.listing;
               const title = `${listing?.year || ''} ${listing?.makes?.name || ''} ${listing?.models?.name || ''} ${listing?.variant || ''}`.trim();
               const isWinning = b.isWinning;
@@ -196,15 +199,15 @@ export default function MyBidsPage() {
               return (
                 <div
                   key={b.id}
-                  className={`p-5 rounded-2xl border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
+                  className={`p-4 sm:p-5 rounded-2xl border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
                     isWinning
                       ? 'bg-emerald-50/40 border-emerald-200'
                       : 'bg-rose-50/30 border-rose-200'
                   }`}
                 >
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <h3 className="font-bold text-slate-900 text-base">{title}</h3>
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <h3 className="font-bold text-slate-900 text-base break-words">{title}</h3>
                       <span
                         className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider ${
                           isWinning
@@ -252,6 +255,7 @@ export default function MyBidsPage() {
             })}
           </div>
         )}
+        <Pagination page={pg.page} totalPages={pg.totalPages} total={pg.total} from={pg.from} to={pg.to} onChange={pg.setPage} label="bids" />
       </div>
 
     </div>

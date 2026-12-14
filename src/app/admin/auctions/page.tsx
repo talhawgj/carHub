@@ -1,28 +1,67 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { getSupabaseClient } from '@/lib/supabase';
 import { Gavel, Clock, CheckCircle, XCircle, TrendingUp, Eye, Search } from 'lucide-react';
+import { usePagination, Pagination } from '@/components/ui/Pagination';
 
-const DEMO_AUCTIONS = [
-  { id: 'a1', title: '2021 Toyota Yaris 1.3L', seller: 'Ahmed K.', currentBid: 2850000, bids: 14, endsAt: new Date(Date.now() + 2 * 60 * 60 * 1000), status: 'live', score: 188 },
-  { id: 'a2', title: '2020 Honda BR-V 1.5L', seller: 'Sara M.', currentBid: 3200000, bids: 8, endsAt: new Date(Date.now() + 5 * 60 * 60 * 1000), status: 'live', score: 174 },
-  { id: 'a3', title: '2019 Suzuki Cultus VXL', seller: 'Bilal H.', currentBid: 1750000, bids: 21, endsAt: new Date(Date.now() - 1000 * 3600), status: 'ended', score: 165 },
-  { id: 'a4', title: '2022 Hyundai Tucson AWD', seller: 'Nadia F.', currentBid: 5900000, bids: 6, endsAt: new Date(Date.now() + 24 * 60 * 60 * 1000), status: 'live', score: 192 },
-];
+interface AuctionRow {
+  id: string;
+  slug: string;
+  title: string;
+  seller: string;
+  currentBid: number;
+  bids: number;
+  endsAt: Date;
+  status: 'live' | 'ended';
+}
 
 export default function AdminAuctionsPage() {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'live' | 'ended'>('all');
 
-  const filtered = DEMO_AUCTIONS.filter(a => {
+  const [auctions, setAuctions] = useState<AuctionRow[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const { data, error } = await getSupabaseClient()
+          .from('auctions')
+          .select('id, status, ends_at, current_highest_bid, bid_count, listings!inner ( slug, seller_id, year, makes ( name ), models ( name ) )')
+          .order('ends_at', { ascending: false });
+        if (error) throw error;
+        setAuctions(
+          (data ?? []).map((a: any) => ({
+            id: a.id,
+            slug: a.listings?.slug || a.id,
+            title: `${a.listings?.year ?? ''} ${a.listings?.makes?.name ?? ''} ${a.listings?.models?.name ?? ''}`.trim() || 'Vehicle',
+            seller: a.listings?.seller_id ? `Seller …${String(a.listings.seller_id).slice(-4)}` : '—',
+            currentBid: Number(a.current_highest_bid) || 0,
+            bids: a.bid_count || 0,
+            endsAt: new Date(a.ends_at),
+            status: a.status === 'active' || a.status === 'closing' ? 'live' : 'ended',
+          }))
+        );
+      } catch (err) {
+        console.error('Fetch auctions error:', err);
+      } finally {
+        setLoading(false);
+      }
+    })();
+  }, []);
+
+  const filtered = auctions.filter(a => {
     const matchSearch = a.title.toLowerCase().includes(search.toLowerCase()) || a.seller.toLowerCase().includes(search.toLowerCase());
     const matchStatus = statusFilter === 'all' || a.status === statusFilter;
     return matchSearch && matchStatus;
   });
 
-  const liveCount = DEMO_AUCTIONS.filter(a => a.status === 'live').length;
-  const totalBids = DEMO_AUCTIONS.reduce((s, a) => s + a.bids, 0);
-  const totalVolume = DEMO_AUCTIONS.filter(a => a.status === 'ended').reduce((s, a) => s + a.currentBid, 0);
+  const liveCount = auctions.filter(a => a.status === 'live').length;
+  const totalBids = auctions.reduce((s, a) => s + a.bids, 0);
+  const totalVolume = auctions.filter(a => a.status === 'ended').reduce((s, a) => s + a.currentBid, 0);
+
+  const pg = usePagination(filtered, 10, `${search}|${statusFilter}`);
 
   return (
     <div className="p-6 max-w-6xl mx-auto">
@@ -95,11 +134,10 @@ export default function AdminAuctionsPage() {
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100">
-            {filtered.map(auction => (
+            {pg.pageItems.map(auction => (
               <tr key={auction.id} className="hover:bg-gray-50 transition-colors">
                 <td className="px-5 py-4">
                   <p className="font-medium text-gray-900">{auction.title}</p>
-                  <p className="text-xs text-gray-400">Score: {auction.score}/200</p>
                 </td>
                 <td className="px-5 py-4 hidden md:table-cell text-gray-600">{auction.seller}</td>
                 <td className="px-5 py-4 text-right font-semibold text-gray-900">
@@ -131,7 +169,7 @@ export default function AdminAuctionsPage() {
                 </td>
                 <td className="px-5 py-4 text-center">
                   <a
-                    href={`/auctions/${auction.id}`}
+                    href={`/auctions/${auction.slug}`}
                     className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-[#f0f5f0] border border-[#0d2c33]/30 rounded-lg hover:bg-[#0d2c33] hover:text-white transition-colors"
                   >
                     <Eye className="w-3.5 h-3.5" />
@@ -142,13 +180,14 @@ export default function AdminAuctionsPage() {
             ))}
           </tbody>
         </table>
-        {filtered.length === 0 && (
+        {!loading && filtered.length === 0 && (
           <div className="text-center py-12 text-gray-400">
             <Gavel className="w-10 h-10 mx-auto mb-2 opacity-30" />
             <p>No auctions found</p>
           </div>
         )}
       </div>
+      <Pagination page={pg.page} totalPages={pg.totalPages} total={pg.total} from={pg.from} to={pg.to} onChange={pg.setPage} label="auctions" />
     </div>
   );
 }

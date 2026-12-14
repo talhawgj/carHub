@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { getSupabaseClient } from '@/lib/supabase';
 import { useAuth } from '@/lib/authContext';
+import { usePagination, Pagination } from '@/components/ui/Pagination';
 import { 
   Car, 
   PlusCircle, 
@@ -68,6 +69,8 @@ export default function MyGaragePage() {
     return matchSearch && matchStatus;
   });
 
+  const pg = usePagination(filtered, 8, `${search}|${statusFilter}`);
+
   return (
     <div className="space-y-6 max-w-6xl mx-auto text-slate-900">
       
@@ -128,7 +131,7 @@ export default function MyGaragePage() {
       </div>
 
       {/* Listings List */}
-      <div className="space-y-4">
+      <div id={pg.anchorId} className="space-y-4 scroll-mt-4">
         {loading ? (
           <div className="py-20 text-center">
             <div className="w-8 h-8 border-4 border-orange-500 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
@@ -150,7 +153,7 @@ export default function MyGaragePage() {
             </Link>
           </div>
         ) : (
-          filtered.map((item) => {
+          pg.pageItems.map((item) => {
             const makeName = item.makes?.name || '';
             const modelName = item.models?.name || '';
             const title = `${item.year} ${makeName} ${modelName} ${item.variant || ''}`.trim();
@@ -164,9 +167,9 @@ export default function MyGaragePage() {
             return (
               <div
                 key={item.id}
-                className="slab p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                className="slab p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
               >
-                <div className="flex items-center gap-4">
+                <div className="flex items-center gap-3 sm:gap-4 min-w-0">
                   <div className="w-16 h-16 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-400 font-bold overflow-hidden flex-shrink-0">
                     {item.images?.[0] ? (
                       <img src={item.images[0]} alt="" className="w-full h-full object-cover" />
@@ -175,9 +178,9 @@ export default function MyGaragePage() {
                     )}
                   </div>
 
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <h3 className="text-base font-bold text-slate-900">{title}</h3>
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <h3 className="text-base font-bold text-slate-900 break-words">{title}</h3>
                       <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase ${statusBadge}`}>
                         {item.status.replace('_', ' ')}
                       </span>
@@ -227,6 +230,7 @@ export default function MyGaragePage() {
           })
         )}
       </div>
+      <Pagination page={pg.page} totalPages={pg.totalPages} total={pg.total} from={pg.from} to={pg.to} onChange={pg.setPage} label="listings" />
 
     </div>
   );

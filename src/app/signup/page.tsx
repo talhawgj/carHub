@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { AuthShell } from '@/components/ui/AuthShell';
 import { useAuth } from '@/lib/authContext';
+import { PasswordInput } from '@/components/ui/PasswordInput';
 import { Car, Mail, Lock, User, CheckCircle2, ArrowRight } from 'lucide-react';
 
 export default function SignupPage() {
@@ -144,9 +145,8 @@ export default function SignupPage() {
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1.5">Password</label>
                 <div className="relative">
-                  <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                  <input
-                    type="password"
+                  <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 z-10" />
+                  <PasswordInput
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     required

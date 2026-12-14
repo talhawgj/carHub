@@ -1,17 +1,17 @@
 'use client';
 
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useId, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 /**
  * Client-side pagination. `resetKey` (e.g. a string of the active filters)
- * sends the list back to page 1 whenever it changes. Attach `listRef` to the
+ * sends the list back to page 1 whenever it changes. Put `id={anchorId}` on the
  * list container: changing page scrolls it back into view, whichever element
  * (window or an inner dashboard scroller) is doing the scrolling.
  */
 export function usePagination<T>(items: T[], pageSize: number, resetKey: string = '') {
   const [state, setState] = useState({ page: 1, key: resetKey });
-  const listRef = useRef<HTMLDivElement>(null);
+  const anchorId = useId();
 
   const totalPages = Math.max(1, Math.ceil(items.length / pageSize));
   const requested = state.key === resetKey ? state.page : 1;
@@ -21,10 +21,10 @@ export function usePagination<T>(items: T[], pageSize: number, resetKey: string 
     (p: number) => {
       setState({ page: p, key: resetKey });
       requestAnimationFrame(() => {
-        listRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        document.getElementById(anchorId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
     },
-    [resetKey]
+    [resetKey, anchorId]
   );
 
   const start = (page - 1) * pageSize;
@@ -36,7 +36,7 @@ export function usePagination<T>(items: T[], pageSize: number, resetKey: string 
     from: items.length === 0 ? 0 : start + 1,
     to: Math.min(start + pageSize, items.length),
     setPage,
-    listRef,
+    anchorId,
   };
 }
 

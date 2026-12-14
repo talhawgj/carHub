@@ -1,7 +1,9 @@
 'use client';
 
-import { useState } from 'react';
-import { MessageSquare, Search, Eye, CheckCircle, Clock, Car, Phone, Mail, MoreVertical } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { getSupabaseClient } from '@/lib/supabase';
+import { MessageSquare, Search, Eye, CheckCircle, Car, Phone, Mail } from 'lucide-react';
+import { usePagination, Pagination } from '@/components/ui/Pagination';
 
 interface Inquiry {
   id: string;
@@ -11,20 +13,12 @@ interface Inquiry {
   buyerPhone: string;
   message: string;
   date: string;
-  status: 'new' | 'contacted' | 'closed';
+  status: 'new' | 'read';
 }
-
-const DEMO_INQUIRIES: Inquiry[] = [
-  { id: 'i1', car: '2021 Toyota Yaris 1.3 CVT', buyerName: 'Usman Raza', buyerEmail: 'usman@gmail.com', buyerPhone: '+92 300 111 2233', message: 'Is this car still available? I would like to arrange a viewing this weekend.', date: '2024-10-25', status: 'new' },
-  { id: 'i2', car: '2020 Honda Civic 1.5T', buyerName: 'Amina Tariq', buyerEmail: 'amina@yahoo.com', buyerPhone: '+92 321 445 6677', message: "What's the final price? Can you do PKR 3.1M?", date: '2024-10-24', status: 'contacted' },
-  { id: 'i3', car: '2022 Hyundai Tucson AWD', buyerName: 'Faisal Iqbal', buyerEmail: 'faisal@hotmail.com', buyerPhone: '+92 333 887 9900', message: 'Does this have the factory warranty remaining? Looking for a family car.', date: '2024-10-23', status: 'closed' },
-  { id: 'i4', car: '2019 Suzuki Swift VXL', buyerName: 'Hira Baig', buyerEmail: 'hira@email.pk', buyerPhone: '+92 345 223 4455', message: 'Can you share the Autofy inspection report PDF?', date: '2024-10-22', status: 'new' },
-];
 
 const statusConfig = {
   new: { label: 'New', color: 'text-blue-700 bg-blue-50 border-blue-200', icon: MessageSquare },
-  contacted: { label: 'Contacted', color: 'text-yellow-700 bg-yellow-50 border-yellow-200', icon: Clock },
-  closed: { label: 'Closed', color: 'text-green-700 bg-green-50 border-green-200', icon: CheckCircle },
+  read: { label: 'Read', color: 'text-green-700 bg-green-50 border-green-200', icon: CheckCircle },
 };
 
 export default function AdminInquiriesPage() {
@@ -32,11 +26,46 @@ export default function AdminInquiriesPage() {
   const [statusFilter, setStatusFilter] = useState<'all' | Inquiry['status']>('all');
   const [expanded, setExpanded] = useState<string | null>(null);
 
-  const filtered = DEMO_INQUIRIES.filter(i => {
+  const [inquiries, setInquiries] = useState<Inquiry[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const { data, error } = await getSupabaseClient()
+          .from('contact_inquiries')
+          .select('id, name, email, phone, subject, message, read, created_at, listings ( year, makes ( name ), models ( name ) )')
+          .order('created_at', { ascending: false });
+        if (error) throw error;
+        setInquiries(
+          (data ?? []).map((i: any) => ({
+            id: i.id,
+            car: i.listings
+              ? `${i.listings.year ?? ''} ${i.listings.makes?.name ?? ''} ${i.listings.models?.name ?? ''}`.trim()
+              : i.subject,
+            buyerName: i.name,
+            buyerEmail: i.email,
+            buyerPhone: i.phone || '',
+            message: i.message,
+            date: i.created_at,
+            status: i.read ? 'read' : 'new',
+          }))
+        );
+      } catch (err) {
+        console.error('Fetch inquiries error:', err);
+      } finally {
+        setLoading(false);
+      }
+    })();
+  }, []);
+
+  const filtered = inquiries.filter(i => {
     const matchSearch = i.buyerName.toLowerCase().includes(search.toLowerCase()) || i.car.toLowerCase().includes(search.toLowerCase());
     const matchStatus = statusFilter === 'all' || i.status === statusFilter;
     return matchSearch && matchStatus;
   });
+
+  const pg = usePagination(filtered, 8, `${search}|${statusFilter}`);
 
   return (
     <div className="p-6 max-w-5xl mx-auto">
@@ -46,10 +75,10 @@ export default function AdminInquiriesPage() {
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-3 gap-4 mb-8">
-        {(['new', 'contacted', 'closed'] as const).map(s => {
+      <div className="grid grid-cols-2 gap-4 mb-8">
+        {(['new', 'read'] as const).map(s => {
           const cfg = statusConfig[s];
-          const count = DEMO_INQUIRIES.filter(i => i.status === s).length;
+          const count = inquiries.filter(i => i.status === s).length;
           const Icon = cfg.icon;
           return (
             <div key={s} className="slab border-gray-200 p-5 flex items-center gap-3">
@@ -91,13 +120,13 @@ export default function AdminInquiriesPage() {
 
       {/* Inquiries */}
       <div className="space-y-3">
-        {filtered.length === 0 && (
+        {!loading && filtered.length === 0 && (
           <div className="text-center py-16 text-gray-400">
             <MessageSquare className="w-12 h-12 mx-auto mb-3 opacity-30" />
             <p>No inquiries found</p>
           </div>
         )}
-        {filtered.map(inquiry => {
+        {pg.pageItems.map(inquiry => {
           const cfg = statusConfig[inquiry.status];
           const Icon = cfg.icon;
           const isExpanded = expanded === inquiry.id;
@@ -143,22 +172,12 @@ export default function AdminInquiriesPage() {
                       <Mail className="w-4 h-4 text-gray-400" />
                       <a href={`mailto:${inquiry.buyerEmail}`} className="hover:text-[#86e0bc] hover:underline">{inquiry.buyerEmail}</a>
                     </div>
-                    <div className="flex items-center gap-2 text-sm text-gray-700">
-                      <Phone className="w-4 h-4 text-gray-400" />
-                      <a href={`tel:${inquiry.buyerPhone}`} className="hover:text-[#86e0bc] hover:underline">{inquiry.buyerPhone}</a>
-                    </div>
-                    <div className="flex gap-2 pt-2">
-                      {inquiry.status !== 'contacted' && (
-                        <button className="px-3 py-1.5 text-xs font-medium bg-yellow-50 text-yellow-700 border border-yellow-200 rounded-lg hover:bg-yellow-100 transition-colors">
-                          Mark Contacted
-                        </button>
-                      )}
-                      {inquiry.status !== 'closed' && (
-                        <button className="px-3 py-1.5 text-xs font-medium bg-green-50 text-green-700 border border-green-200 rounded-lg hover:bg-green-100 transition-colors">
-                          Close Inquiry
-                        </button>
-                      )}
-                    </div>
+                    {inquiry.buyerPhone && (
+                      <div className="flex items-center gap-2 text-sm text-gray-700">
+                        <Phone className="w-4 h-4 text-gray-400" />
+                        <a href={`tel:${inquiry.buyerPhone}`} className="hover:text-[#86e0bc] hover:underline">{inquiry.buyerPhone}</a>
+                      </div>
+                    )}
                   </div>
                 </div>
               )}
@@ -166,6 +185,7 @@ export default function AdminInquiriesPage() {
           );
         })}
       </div>
+      <Pagination page={pg.page} totalPages={pg.totalPages} total={pg.total} from={pg.from} to={pg.to} onChange={pg.setPage} label="inquiries" />
     </div>
   );
 }

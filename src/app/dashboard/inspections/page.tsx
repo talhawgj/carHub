@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useAuth } from '@/lib/authContext';
 import { getSupabaseClient } from '@/lib/supabase';
 import { Clock, CheckCircle, AlertCircle, Calendar, Car } from 'lucide-react';
+import { usePagination, Pagination } from '@/components/ui/Pagination';
 
 interface InspectionRow {
   id: string;
@@ -69,6 +70,8 @@ export default function DashboardInspectionsPage() {
 
   const filtered = filter === 'all' ? inspections : inspections.filter(i => i.status === filter);
 
+  const pg = usePagination(filtered, 10, filter);
+
   return (
     <div className="p-6 max-w-5xl mx-auto">
       <div className="mb-8">
@@ -114,14 +117,14 @@ export default function DashboardInspectionsPage() {
       </div>
 
       {/* Inspection Cards */}
-      <div className="space-y-4">
+      <div id={pg.anchorId} className="space-y-4 scroll-mt-4">
         {!loading && filtered.length === 0 && (
           <div className="text-center py-16 text-gray-400">
             <Clock className="w-12 h-12 mx-auto mb-3 opacity-30" />
             <p>No inspections found</p>
           </div>
         )}
-        {filtered.map(insp => {
+        {pg.pageItems.map(insp => {
           const cfg = statusConfig[insp.status as keyof typeof statusConfig] ?? statusConfig.pending;
           const Icon = cfg.icon;
           return (
@@ -161,6 +164,7 @@ export default function DashboardInspectionsPage() {
           );
         })}
       </div>
+      <Pagination page={pg.page} totalPages={pg.totalPages} total={pg.total} from={pg.from} to={pg.to} onChange={pg.setPage} label="inspections" />
     </div>
   );
 }

@@ -1,7 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { getSupabaseClient } from '@/lib/supabase';
 import { Users, Search, Shield, User, Phone, Mail, MoreVertical, CheckCircle } from 'lucide-react';
+import { usePagination, Pagination } from '@/components/ui/Pagination';
 
 interface UserRecord {
   id: string;
@@ -10,19 +12,8 @@ interface UserRecord {
   phone: string;
   role: 'buyer' | 'seller' | 'inspector' | 'admin';
   joined: string;
-  listings: number;
-  bids: number;
   verified: boolean;
 }
-
-const DEMO_USERS: UserRecord[] = [
-  { id: 'u1', name: 'Ahmed Khan', email: 'ahmed@example.com', phone: '+92 300 1234567', role: 'seller', joined: '2024-08-12', listings: 4, bids: 0, verified: true },
-  { id: 'u2', name: 'Sara Malik', email: 'sara@example.com', phone: '+92 321 9876543', role: 'buyer', joined: '2024-09-01', listings: 0, bids: 17, verified: true },
-  { id: 'u3', name: 'Bilal Hassan', email: 'bilal@example.com', phone: '+92 333 5556789', role: 'seller', joined: '2024-07-20', listings: 2, bids: 3, verified: false },
-  { id: 'u4', name: 'Dr. Imran Siddiqui', email: 'inspector@autofy.pk', phone: '+92 311 2223344', role: 'inspector', joined: '2024-06-01', listings: 0, bids: 0, verified: true },
-  { id: 'u5', name: 'Nadia Farooq', email: 'nadia@example.com', phone: '+92 345 6677889', role: 'buyer', joined: '2024-10-05', listings: 0, bids: 6, verified: false },
-  { id: 'u6', name: 'Admin User', email: 'admin@carmandi.pk', phone: '+92 300 0000000', role: 'admin', joined: '2024-01-01', listings: 0, bids: 0, verified: true },
-];
 
 const roleColors: Record<string, string> = {
   admin: 'text-purple-700 bg-purple-50 border-purple-200',
@@ -35,11 +26,43 @@ export default function AdminUsersPage() {
   const [search, setSearch] = useState('');
   const [roleFilter, setRoleFilter] = useState<'all' | UserRecord['role']>('all');
 
-  const filtered = DEMO_USERS.filter(u => {
+  const [users, setUsers] = useState<UserRecord[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const { data, error } = await getSupabaseClient()
+          .from('profiles')
+          .select('id, name, email, phone, role, is_verified, created_at')
+          .order('created_at', { ascending: false });
+        if (error) throw error;
+        setUsers(
+          (data ?? []).map((p: any) => ({
+            id: p.id,
+            name: p.name || 'User',
+            email: p.email || '',
+            phone: p.phone || '—',
+            role: p.role,
+            joined: p.created_at,
+            verified: !!p.is_verified,
+          }))
+        );
+      } catch (err) {
+        console.error('Fetch users error:', err);
+      } finally {
+        setLoading(false);
+      }
+    })();
+  }, []);
+
+  const filtered = users.filter(u => {
     const matchSearch = u.name.toLowerCase().includes(search.toLowerCase()) || u.email.toLowerCase().includes(search.toLowerCase());
     const matchRole = roleFilter === 'all' || u.role === roleFilter;
     return matchSearch && matchRole;
   });
+
+  const pg = usePagination(filtered, 10, `${search}|${roleFilter}`);
 
   return (
     <div className="p-6 max-w-6xl mx-auto">
@@ -54,7 +77,7 @@ export default function AdminUsersPage() {
           <div key={role} className="slab border-gray-200 p-4">
             <p className="text-xs text-gray-500 capitalize mb-1">{role}s</p>
             <p className="text-2xl font-bold text-gray-900">
-              {DEMO_USERS.filter(u => u.role === role).length}
+              {users.filter(u => u.role === role).length}
             </p>
           </div>
         ))}
@@ -93,13 +116,12 @@ export default function AdminUsersPage() {
               <th className="text-left px-5 py-3 font-semibold text-gray-600">User</th>
               <th className="text-left px-5 py-3 font-semibold text-gray-600 hidden md:table-cell">Contact</th>
               <th className="text-center px-5 py-3 font-semibold text-gray-600">Role</th>
-              <th className="text-center px-5 py-3 font-semibold text-gray-600 hidden lg:table-cell">Activity</th>
               <th className="text-center px-5 py-3 font-semibold text-gray-600 hidden md:table-cell">Joined</th>
               <th className="text-center px-5 py-3 font-semibold text-gray-600">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100">
-            {filtered.map(user => (
+            {pg.pageItems.map(user => (
               <tr key={user.id} className="hover:bg-gray-50 transition-colors">
                 <td className="px-5 py-4">
                   <div className="flex items-center gap-3">
@@ -129,13 +151,6 @@ export default function AdminUsersPage() {
                     {user.role}
                   </span>
                 </td>
-                <td className="px-5 py-4 text-center hidden lg:table-cell">
-                  <div className="text-xs text-gray-500">
-                    {user.listings > 0 && <p>{user.listings} listings</p>}
-                    {user.bids > 0 && <p>{user.bids} bids</p>}
-                    {user.listings === 0 && user.bids === 0 && <p className="text-[#b8ccc9]">—</p>}
-                  </div>
-                </td>
                 <td className="px-5 py-4 text-center hidden md:table-cell text-xs text-gray-500">
                   {new Date(user.joined).toLocaleDateString('en-PK', { day: 'numeric', month: 'short', year: 'numeric' })}
                 </td>
@@ -148,13 +163,14 @@ export default function AdminUsersPage() {
             ))}
           </tbody>
         </table>
-        {filtered.length === 0 && (
+        {!loading && filtered.length === 0 && (
           <div className="text-center py-12 text-gray-400">
             <Users className="w-10 h-10 mx-auto mb-2 opacity-30" />
             <p>No users found</p>
           </div>
         )}
       </div>
+      <Pagination page={pg.page} totalPages={pg.totalPages} total={pg.total} from={pg.from} to={pg.to} onChange={pg.setPage} label="users" />
     </div>
   );
 }

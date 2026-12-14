@@ -1,10 +1,12 @@
 'use client';
 
 import { useState, useEffect, Suspense } from 'react';
+import { useScrollLock } from '@/hooks/useScrollLock';
 import { useSearchParams } from 'next/navigation';
 import { CardSkeleton } from '@/components/ui/Skeleton';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { getSupabaseClient } from '@/lib/supabase';
+import { usePagination, Pagination } from '@/components/ui/Pagination';
 import { AuctionCard, type AuctionCardData } from '@/components/auctions/AuctionCard';
 import { 
   Search, 
@@ -26,6 +28,8 @@ function AuctionsContent() {
   const [maxPrice, setMaxPrice] = useState(searchParams.get('max_price') || '');
   const [sortBy, setSortBy] = useState('ending_soon');
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
+
+  useScrollLock(mobileFilterOpen);
 
   const [auctions, setAuctions] = useState<AuctionCardData[]>([]);
   const [loading, setLoading] = useState(true);
@@ -75,79 +79,7 @@ function AuctionsContent() {
           }));
           setAuctions(formatted);
         } else {
-          // Fallback demo data if DB is empty
-          setAuctions([
-            {
-              id: 'auc-1',
-              slug: 'toyota-yaris-ativ-x-2023',
-              make: 'Toyota',
-              model: 'Yaris ATIV X',
-              year: 2023,
-              variant: '1.5 CVT',
-              city: 'Lahore',
-              currentBid: 4350000,
-              bidCount: 19,
-              endsAt: new Date(Date.now() + 86400000 * 2.5).toISOString(),
-              image: 'https://images.unsplash.com/photo-1606611013016-969c19ba27bb?auto=format&fit=crop&q=80&w=1000',
-              inspectionScore: 9.4,
-            },
-            {
-              id: 'auc-2',
-              slug: 'honda-civic-rs-turbo-2022',
-              make: 'Honda',
-              model: 'Civic RS',
-              year: 2022,
-              variant: 'Turbo Oriel',
-              city: 'Islamabad',
-              currentBid: 7800000,
-              bidCount: 32,
-              endsAt: new Date(Date.now() + 86400000 * 1.2).toISOString(),
-              image: 'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&q=80&w=1000',
-              inspectionScore: 9.1,
-            },
-            {
-              id: 'auc-3',
-              slug: 'kia-sportage-awd-2023',
-              make: 'KIA',
-              model: 'Sportage',
-              year: 2023,
-              variant: 'AWD Panora',
-              city: 'Karachi',
-              currentBid: 6950000,
-              bidCount: 14,
-              endsAt: new Date(Date.now() + 86400000 * 4.1).toISOString(),
-              image: 'https://images.unsplash.com/photo-1550529599-73fbcc4ec436?auto=format&fit=crop&q=80&w=1000',
-              inspectionScore: 8.9,
-            },
-            {
-              id: 'auc-4',
-              slug: 'suzuki-alto-vxl-2024',
-              make: 'Suzuki',
-              model: 'Alto',
-              year: 2024,
-              variant: 'VXL AGS',
-              city: 'Rawalpindi',
-              currentBid: 2950000,
-              bidCount: 8,
-              endsAt: new Date(Date.now() + 86400000 * 5.3).toISOString(),
-              image: 'https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&q=80&w=1000',
-              inspectionScore: 9.6,
-            },
-            {
-              id: 'auc-5',
-              slug: 'hyundai-tucson-gls-2022',
-              make: 'Hyundai',
-              model: 'Tucson',
-              year: 2022,
-              variant: 'GLS Sport',
-              city: 'Lahore',
-              currentBid: 8200000,
-              bidCount: 27,
-              endsAt: new Date(Date.now() + 86400000 * 0.8).toISOString(),
-              image: 'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&q=80&w=1000',
-              inspectionScore: 9.0,
-            },
-          ]);
+          setAuctions([]);
         }
       } catch (err) {
         console.error('Fetch auctions error:', err);
@@ -178,6 +110,12 @@ function AuctionsContent() {
       if (sortBy === 'bids_high') return b.bidCount - a.bidCount;
       return 0;
     });
+
+  const pg = usePagination(
+    filteredAuctions,
+    9,
+    [searchTerm, selectedMake, selectedCity, minPrice, maxPrice, sortBy].join('|')
+  );
 
   const availableMakes = Array.from(new Set(auctions.map((a) => a.make).filter(Boolean)));
   const availableCities = Array.from(new Set(auctions.map((a) => a.city).filter(Boolean)));
@@ -330,21 +268,21 @@ function AuctionsContent() {
           {/* Desktop Sidebar */}
           <aside className="hidden lg:block">
             <div className="sticky top-28">
-              <FilterSidebar />
+              {FilterSidebar()}
             </div>
           </aside>
 
           {/* Mobile Filter Drawer */}
           {mobileFilterOpen && (
-            <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex justify-end">
-              <div className="w-80 max-w-[85vw] bg-white h-full p-6 overflow-y-auto space-y-6 animate-fade-in-up">
+            <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex justify-end" onClick={() => setMobileFilterOpen(false)}>
+              <div className="w-80 max-w-[85vw] bg-white h-dvh p-6 overflow-y-auto overscroll-contain space-y-6 animate-fade-in-up" onClick={(e) => e.stopPropagation()}>
                 <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                   <h3 className="font-black text-slate-900">Filter Auctions</h3>
                   <button onClick={() => setMobileFilterOpen(false)} className="p-1 text-slate-400 hover:text-slate-700">
                     <X className="w-5 h-5" />
                   </button>
                 </div>
-                <FilterSidebar />
+                {FilterSidebar()}
                 <button
                   onClick={() => setMobileFilterOpen(false)}
                   className="btn-3d btn-3d-orange w-full !py-3 !text-xs !font-bold"
@@ -375,11 +313,14 @@ function AuctionsContent() {
                 }
               />
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 min-[1750px]:grid-cols-4 gap-6">
-                {filteredAuctions.map((auction) => (
-                  <AuctionCard key={auction.id} auction={auction} />
-                ))}
-              </div>
+              <>
+                <div id={pg.anchorId} className="scroll-mt-28 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 min-[1750px]:grid-cols-4 gap-4 sm:gap-6">
+                  {pg.pageItems.map((auction) => (
+                    <AuctionCard key={auction.id} auction={auction} />
+                  ))}
+                </div>
+                <Pagination page={pg.page} totalPages={pg.totalPages} total={pg.total} from={pg.from} to={pg.to} onChange={pg.setPage} label="auctions" />
+              </>
             )}
           </main>
 
