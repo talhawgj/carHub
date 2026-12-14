@@ -1,23 +1,25 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { getSupabaseClient } from '@/lib/supabase';
 import { useAuth } from '@/lib/authContext';
 
 export default function NotificationsBadge() {
   const { user } = useAuth();
+  const instanceId = useId(); // the navbar renders two bells; each needs its own channel
+  const userId = user?.id;
   const [notifications, setNotifications] = useState<any[]>([]);
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    if (!user) return;
+    if (!userId) return;
 
     const fetchNotifications = async () => {
       const supabase = getSupabaseClient();
       const { data, error } = await supabase
         .from('notifications')
         .select('*')
-        .eq('user_id', user.id)
+        .eq('user_id', userId)
         .order('sent_at', { ascending: false })
         .limit(10);
       
@@ -28,22 +30,28 @@ export default function NotificationsBadge() {
 
     fetchNotifications();
 
-    // Subscribe to new notifications
+    // Live updates are a nice-to-have: a realtime failure must never break the page.
     const supabase = getSupabaseClient();
-    const channel = supabase.channel(`notifications-${user.id}`)
-      .on(
-        'postgres_changes',
-        { event: 'INSERT', schema: 'public', table: 'notifications', filter: `user_id=eq.${user.id}` },
-        (payload) => {
-          setNotifications((prev) => [payload.new, ...prev]);
-        }
-      )
-      .subscribe();
+    let channel: ReturnType<typeof supabase.channel> | null = null;
+    try {
+      channel = supabase
+        .channel(`notifications-${userId}-${instanceId}`)
+        .on(
+          'postgres_changes',
+          { event: 'INSERT', schema: 'public', table: 'notifications', filter: `user_id=eq.${userId}` },
+          (payload) => {
+            setNotifications((prev) => [payload.new, ...prev]);
+          }
+        )
+        .subscribe();
+    } catch (err) {
+      console.error('Notifications realtime error:', err);
+    }
 
     return () => {
-      supabase.removeChannel(channel);
+      if (channel) supabase.removeChannel(channel);
     };
-  }, [user]);
+  }, [userId, instanceId]);
 
   const unreadCount = notifications.filter(n => !n.is_read).length;
 
