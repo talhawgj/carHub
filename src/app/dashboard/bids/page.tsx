@@ -73,49 +73,7 @@ export default function MyBidsPage() {
 
           setBids(uniqueBids);
         } else {
-          // Fallback demo data
-          setBids([
-            {
-              id: 'demo-bid-1',
-              amount: 4350000,
-              placed_at: new Date().toISOString(),
-              isWinning: true,
-              auction: {
-                id: 'demo-auc-1',
-                current_highest_bid: 4350000,
-                status: 'active',
-                ends_at: new Date(Date.now() + 86400000 * 2).toISOString(),
-                listing: {
-                  year: 2023,
-                  variant: '1.5 CVT',
-                  city: 'Lahore',
-                  slug: 'toyota-yaris-ativ-x-2023',
-                  makes: { name: 'Toyota' },
-                  models: { name: 'Yaris' },
-                },
-              },
-            },
-            {
-              id: 'demo-bid-2',
-              amount: 7600000,
-              placed_at: new Date(Date.now() - 3600000 * 4).toISOString(),
-              isWinning: false,
-              auction: {
-                id: 'demo-auc-2',
-                current_highest_bid: 7800000,
-                status: 'active',
-                ends_at: new Date(Date.now() + 86400000).toISOString(),
-                listing: {
-                  year: 2022,
-                  variant: 'RS Turbo',
-                  city: 'Islamabad',
-                  slug: 'honda-civic-rs-turbo-2022',
-                  makes: { name: 'Honda' },
-                  models: { name: 'Civic' },
-                },
-              },
-            },
-          ]);
+          setBids([]);
         }
       } catch (err) {
         console.error('Fetch bids error:', err);

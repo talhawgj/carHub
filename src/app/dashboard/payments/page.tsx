@@ -1,6 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useAuth } from '@/lib/authContext';
+import { getSupabaseClient } from '@/lib/supabase';
 import { CreditCard, CheckCircle, Clock, XCircle, Receipt, Download } from 'lucide-react';
 
 type PaymentStatus = 'completed' | 'pending' | 'failed';
@@ -15,12 +17,11 @@ interface PaymentRecord {
   car?: string;
 }
 
-const DEMO_PAYMENTS: PaymentRecord[] = [
-  { id: '1', type: 'Autofy Inspection', amount: 4999, status: 'completed', date: '2024-10-20', reference: 'INS-20241020-001', car: '2019 Toyota Corolla' },
-  { id: '2', type: 'Auction Registration', amount: 500, status: 'completed', date: '2024-10-15', reference: 'AUC-20241015-042', car: '2021 Honda Civic' },
-  { id: '3', type: 'Autofy Inspection', amount: 4999, status: 'pending', date: '2024-10-25', reference: 'INS-20241025-003', car: '2020 Suzuki Swift' },
-  { id: '4', type: 'Listing Fee', amount: 999, status: 'failed', date: '2024-10-10', reference: 'LST-20241010-021', car: '2018 Honda Vezel' },
-];
+const TYPE_LABELS: Record<string, string> = {
+  inspection_fee: 'Autofy Inspection',
+  success_fee: 'Success Fee',
+  deposit: 'Auction Deposit',
+};
 
 const statusConfig = {
   completed: { label: 'Completed', icon: CheckCircle, color: 'text-green-600 bg-green-50 border-green-200' },
@@ -29,11 +30,45 @@ const statusConfig = {
 };
 
 export default function PaymentsPage() {
+  const { user } = useAuth();
   const [filter, setFilter] = useState<'all' | PaymentStatus>('all');
+  const [payments, setPayments] = useState<PaymentRecord[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  const filtered = filter === 'all' ? DEMO_PAYMENTS : DEMO_PAYMENTS.filter(p => p.status === filter);
+  useEffect(() => {
+    if (!user) return;
+    (async () => {
+      try {
+        const { data, error } = await getSupabaseClient()
+          .from('payments')
+          .select('id, type, amount, status, gateway_ref, created_at, listings ( year, makes ( name ), models ( name ) )')
+          .eq('user_id', user.id)
+          .order('created_at', { ascending: false });
+        if (error) throw error;
+        setPayments(
+          (data ?? []).map((p: any) => ({
+            id: p.id,
+            type: TYPE_LABELS[p.type] || p.type,
+            amount: Number(p.amount) || 0,
+            status: p.status as PaymentStatus,
+            date: p.created_at,
+            reference: p.gateway_ref || String(p.id).slice(0, 8).toUpperCase(),
+            car: p.listings
+              ? `${p.listings.year ?? ''} ${p.listings.makes?.name ?? ''} ${p.listings.models?.name ?? ''}`.trim()
+              : undefined,
+          }))
+        );
+      } catch (err) {
+        console.error('Fetch payments error:', err);
+      } finally {
+        setLoading(false);
+      }
+    })();
+  }, [user]);
 
-  const total = DEMO_PAYMENTS.filter(p => p.status === 'completed').reduce((s, p) => s + p.amount, 0);
+  const filtered = filter === 'all' ? payments : payments.filter(p => p.status === filter);
+
+  const total = payments.filter(p => p.status === 'completed').reduce((s, p) => s + p.amount, 0);
 
   return (
     <div className="p-6 max-w-5xl mx-auto">
@@ -61,7 +96,7 @@ export default function PaymentsPage() {
             <span className="text-sm text-gray-500">Pending</span>
           </div>
           <p className="text-2xl font-bold text-gray-900">
-            PKR {DEMO_PAYMENTS.filter(p => p.status === 'pending').reduce((s, p) => s + p.amount, 0).toLocaleString()}
+            PKR {payments.filter(p => p.status === 'pending').reduce((s, p) => s + p.amount, 0).toLocaleString()}
           </p>
         </div>
         <div className="slab border-gray-200 p-5">
@@ -71,7 +106,7 @@ export default function PaymentsPage() {
             </div>
             <span className="text-sm text-gray-500">Total Transactions</span>
           </div>
-          <p className="text-2xl font-bold text-gray-900">{DEMO_PAYMENTS.length}</p>
+          <p className="text-2xl font-bold text-gray-900">{payments.length}</p>
         </div>
       </div>
 
@@ -92,7 +127,7 @@ export default function PaymentsPage() {
 
       {/* Payment List */}
       <div className="space-y-3">
-        {filtered.length === 0 && (
+        {!loading && filtered.length === 0 && (
           <div className="text-center py-16 text-gray-400">
             <CreditCard className="w-12 h-12 mx-auto mb-3 opacity-30" />
             <p>No payments found</p>

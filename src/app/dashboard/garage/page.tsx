@@ -49,34 +49,7 @@ export default function MyGaragePage() {
         if (!error && data) {
           setListings(data);
         } else {
-          // Demo fallback
-          setListings([
-            {
-              id: 'demo-list-1',
-              year: 2023,
-              variant: '1.5 CVT',
-              city: 'Lahore',
-              demand_price: 4350000,
-              reserve_price: 4200000,
-              status: 'active',
-              slug: 'toyota-yaris-ativ-x-2023',
-              makes: { name: 'Toyota' },
-              models: { name: 'Yaris' },
-              auctions: [{ current_highest_bid: 4350000, bid_count: 19 }],
-            },
-            {
-              id: 'demo-list-2',
-              year: 2022,
-              variant: 'RS Turbo',
-              city: 'Islamabad',
-              demand_price: 7800000,
-              reserve_price: 7500000,
-              status: 'pending_inspection',
-              slug: 'honda-civic-rs-turbo-2022',
-              makes: { name: 'Honda' },
-              models: { name: 'Civic' },
-            },
-          ]);
+          setListings([]);
         }
       } catch (err) {
         console.error('Fetch garage error:', err);

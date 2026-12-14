@@ -1,55 +1,33 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useAuth } from '@/lib/authContext';
-import { Clock, CheckCircle, AlertCircle, Calendar, Car, MapPin } from 'lucide-react';
+import { getSupabaseClient } from '@/lib/supabase';
+import { Clock, CheckCircle, AlertCircle, Calendar, Car } from 'lucide-react';
 
-const DEMO_INSPECTIONS = [
-  {
-    id: 'insp-1',
-    car: '2019 Toyota Corolla 1.8L',
-    date: '2024-10-28',
-    time: '10:00 AM',
-    location: 'Lahore Autofy Center, Gulberg',
-    status: 'scheduled',
-    score: null,
-    reference: 'AUT-20241028-001',
-  },
-  {
-    id: 'insp-2',
-    car: '2021 Honda Civic 1.5T',
-    date: '2024-10-15',
-    time: '2:00 PM',
-    location: 'Karachi Autofy Center, DHA',
-    status: 'completed',
-    score: 184,
-    reference: 'AUT-20241015-037',
-  },
-  {
-    id: 'insp-3',
-    car: '2020 Suzuki Swift VXL',
-    date: '2024-09-22',
-    time: '11:30 AM',
-    location: 'Lahore Autofy Center, Gulberg',
-    status: 'completed',
-    score: 171,
-    reference: 'AUT-20240922-015',
-  },
-];
+interface InspectionRow {
+  id: string;
+  car: string;
+  scheduledAt: string | null;
+  status: string;
+  score: number | null;
+  reference: string;
+}
 
 const statusConfig = {
   scheduled: { label: 'Scheduled', icon: Calendar, color: 'text-blue-600 bg-blue-50 border-blue-200' },
   completed: { label: 'Completed', icon: CheckCircle, color: 'text-green-600 bg-green-50 border-green-200' },
   cancelled: { label: 'Cancelled', icon: AlertCircle, color: 'text-red-600 bg-red-50 border-red-200' },
+  pending: { label: 'Pending', icon: Clock, color: 'text-yellow-600 bg-yellow-50 border-yellow-200' },
+  in_progress: { label: 'In Progress', icon: Clock, color: 'text-yellow-600 bg-yellow-50 border-yellow-200' },
 };
 
 function ScoreBadge({ score }: { score: number }) {
-  const pct = Math.round((score / 200) * 100);
+  const pct = Math.round(score * 10);
   const color = pct >= 85 ? 'text-green-700 bg-green-100' : pct >= 70 ? 'text-yellow-700 bg-yellow-100' : 'text-red-700 bg-red-100';
   return (
     <div className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-semibold ${color}`}>
-      <span>{score}/200</span>
-      <span className="text-xs opacity-70">({pct}%)</span>
+      <span>{score}/10</span>
     </div>
   );
 }
@@ -58,7 +36,38 @@ export default function DashboardInspectionsPage() {
   const { user } = useAuth();
   const [filter, setFilter] = useState<'all' | 'scheduled' | 'completed'>('all');
 
-  const filtered = filter === 'all' ? DEMO_INSPECTIONS : DEMO_INSPECTIONS.filter(i => i.status === filter);
+  const [inspections, setInspections] = useState<InspectionRow[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (!user) return;
+    (async () => {
+      try {
+        const { data, error } = await getSupabaseClient()
+          .from('inspections')
+          .select('id, status, scheduled_at, overall_score, listings!inner ( seller_id, year, makes ( name ), models ( name ) )')
+          .eq('listings.seller_id', user.id)
+          .order('created_at', { ascending: false });
+        if (error) throw error;
+        setInspections(
+          (data ?? []).map((i: any) => ({
+            id: i.id,
+            car: `${i.listings?.year ?? ''} ${i.listings?.makes?.name ?? ''} ${i.listings?.models?.name ?? ''}`.trim() || 'Vehicle',
+            scheduledAt: i.scheduled_at,
+            status: i.status,
+            score: i.overall_score != null ? Number(i.overall_score) : null,
+            reference: String(i.id).slice(0, 8).toUpperCase(),
+          }))
+        );
+      } catch (err) {
+        console.error('Fetch inspections error:', err);
+      } finally {
+        setLoading(false);
+      }
+    })();
+  }, [user]);
+
+  const filtered = filter === 'all' ? inspections : inspections.filter(i => i.status === filter);
 
   return (
     <div className="p-6 max-w-5xl mx-auto">
@@ -106,14 +115,14 @@ export default function DashboardInspectionsPage() {
 
       {/* Inspection Cards */}
       <div className="space-y-4">
-        {filtered.length === 0 && (
+        {!loading && filtered.length === 0 && (
           <div className="text-center py-16 text-gray-400">
             <Clock className="w-12 h-12 mx-auto mb-3 opacity-30" />
             <p>No inspections found</p>
           </div>
         )}
         {filtered.map(insp => {
-          const cfg = statusConfig[insp.status as keyof typeof statusConfig];
+          const cfg = statusConfig[insp.status as keyof typeof statusConfig] ?? statusConfig.pending;
           const Icon = cfg.icon;
           return (
             <div key={insp.id} className="slab border-gray-200 p-5">
@@ -133,15 +142,13 @@ export default function DashboardInspectionsPage() {
                     </span>
                   </div>
                   <div className="grid grid-cols-2 md:grid-cols-3 gap-3 text-sm">
-                    <div className="flex items-center gap-2 text-gray-600">
-                      <Calendar className="w-4 h-4 text-gray-400" />
-                      <span>{new Date(insp.date).toLocaleDateString('en-PK', { day: 'numeric', month: 'short', year: 'numeric' })} · {insp.time}</span>
-                    </div>
-                    <div className="flex items-center gap-2 text-gray-600 col-span-2 md:col-span-1">
-                      <MapPin className="w-4 h-4 text-gray-400 flex-shrink-0" />
-                      <span className="truncate">{insp.location}</span>
-                    </div>
-                    {insp.score && (
+                    {insp.scheduledAt && (
+                      <div className="flex items-center gap-2 text-gray-600">
+                        <Calendar className="w-4 h-4 text-gray-400" />
+                        <span>{new Date(insp.scheduledAt).toLocaleString('en-PK', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' })}</span>
+                      </div>
+                    )}
+                    {insp.score != null && (
                       <div className="flex items-center gap-2">
                         <span className="text-gray-500 text-xs">Score:</span>
                         <ScoreBadge score={insp.score} />

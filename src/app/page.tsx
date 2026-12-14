@@ -25,14 +25,14 @@ import {
 } from 'lucide-react';
 
 const BRANDS = [
-  { name: 'Toyota', logo: 'https://cdn.worldvectorlogo.com/logos/toyota-2.svg', count: '140+ Listed' },
-  { name: 'Honda', logo: 'https://cdn.worldvectorlogo.com/logos/honda-5.svg', count: '95+ Listed' },
-  { name: 'Suzuki', logo: 'https://cdn.worldvectorlogo.com/logos/suzuki.svg', count: '180+ Listed' },
-  { name: 'KIA', logo: 'https://cdn.worldvectorlogo.com/logos/kia-motors-1.svg', count: '45+ Listed' },
-  { name: 'Hyundai', logo: 'https://cdn.worldvectorlogo.com/logos/hyundai-1.svg', count: '38+ Listed' },
-  { name: 'Changan', logo: 'https://cdn.worldvectorlogo.com/logos/changan.svg', count: '24+ Listed' },
-  { name: 'MG', logo: 'https://cdn.worldvectorlogo.com/logos/mg-motor-1.svg', count: '20+ Listed' },
-  { name: 'Haval', logo: 'https://cdn.worldvectorlogo.com/logos/haval.svg', count: '18+ Listed' },
+  { name: 'Toyota', logo: '/brands/toyota.svg', count: '140+ Listed' },
+  { name: 'Honda', logo: '/brands/honda.svg', count: '95+ Listed' },
+  { name: 'Suzuki', logo: '/brands/suzuki.svg', count: '180+ Listed' },
+  { name: 'KIA', logo: '/brands/kia.svg', count: '45+ Listed' },
+  { name: 'Hyundai', logo: '/brands/hyundai.svg', count: '38+ Listed' },
+  { name: 'Changan', logo: '/brands/changan.png', count: '24+ Listed' },
+  { name: 'MG', logo: '/brands/mg.png', count: '20+ Listed' },
+  { name: 'Haval', logo: '/brands/haval.png', count: '18+ Listed' },
 ];
 
 const BODY_TYPES = [
@@ -55,54 +55,6 @@ const KEY_METRICS = [
   { to: 1.2, prefix: 'PKR ', suffix: 'B+', decimals: 1, label: 'Transaction Volume', icon: Award },
   { to: 100, suffix: '%', label: 'Verified Sellers & Bidders', icon: Users },
 ];
-
-// Curated previews shown when the database is empty or unreachable.
-function buildDemoAuctions(): AuctionCardData[] {
-  return [
-            {
-              id: 'auc-1',
-              slug: 'toyota-yaris-ativ-x-2023',
-              make: 'Toyota',
-              model: 'Yaris ATIV X',
-              year: 2023,
-              variant: '1.5 CVT',
-              city: 'Lahore',
-              currentBid: 4350000,
-              bidCount: 19,
-              endsAt: new Date(Date.now() + 86400000 * 2.5).toISOString(),
-              image: 'https://images.unsplash.com/photo-1606611013016-969c19ba27bb?auto=format&fit=crop&q=80&w=1000',
-              inspectionScore: 9.4,
-            },
-            {
-              id: 'auc-2',
-              slug: 'honda-civic-rs-turbo-2022',
-              make: 'Honda',
-              model: 'Civic RS',
-              year: 2022,
-              variant: 'Turbo Oriel',
-              city: 'Islamabad',
-              currentBid: 7800000,
-              bidCount: 32,
-              endsAt: new Date(Date.now() + 86400000 * 1.2).toISOString(),
-              image: 'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&q=80&w=1000',
-              inspectionScore: 9.1,
-            },
-            {
-              id: 'auc-3',
-              slug: 'kia-sportage-awd-2023',
-              make: 'KIA',
-              model: 'Sportage',
-              year: 2023,
-              variant: 'AWD Panora',
-              city: 'Karachi',
-              currentBid: 6950000,
-              bidCount: 14,
-              endsAt: new Date(Date.now() + 86400000 * 4.1).toISOString(),
-              image: 'https://images.unsplash.com/photo-1550529599-73fbcc4ec436?auto=format&fit=crop&q=80&w=1000',
-              inspectionScore: 8.9,
-            },
-];
-}
 
 export default function Home() {
   const router = useRouter();
@@ -156,11 +108,11 @@ export default function Home() {
           }));
           setLiveAuctions(formatted);
         } else {
-          setLiveAuctions(buildDemoAuctions());
+          setLiveAuctions([]);
         }
       } catch (err) {
         console.error('Failed to fetch auctions:', err);
-        setLiveAuctions(buildDemoAuctions());
+        setLiveAuctions([]);
       } finally {
         setLoading(false);
       }
@@ -169,7 +121,7 @@ export default function Home() {
     fetchAuctions();
   }, []);
 
-  const lead = liveAuctions[0] ?? buildDemoAuctions()[0];
+  const lead = liveAuctions[0];
   const heroData: HeroSceneData | null = lead
     ? {
         slug: lead.slug,
@@ -324,6 +276,8 @@ export default function Home() {
                 <CardSkeleton key={n} />
               ))}
             </div>
+          ) : liveAuctions.length === 0 ? (
+            <p className="text-center text-sm text-[#b8ccc9] py-16">No live auctions right now. Check back soon.</p>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {liveAuctions.map((auction) => (
