@@ -25,10 +25,9 @@ interface AuthContextType {
   isInspector: boolean;
   signIn: (email: string, password: string) => Promise<void>;
   signInWithEmail: (email: string, password: string) => Promise<void>;
-  signUpWithEmail: (email: string, password: string, fullName: string, role?: UserRole) => Promise<void>;
-  sendPhoneOtp: (phone: string) => Promise<void>;
-  verifyPhoneOtp: (phone: string, token: string) => Promise<void>;
-  signUp: (phone: string, fullName: string, cnic: string) => Promise<void>;
+  /** Resolves true when a session was created, false when email confirmation is still required. */
+  signUpWithEmail: (email: string, password: string, fullName: string) => Promise<boolean>;
+  resendConfirmation: (email: string) => Promise<void>;
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
 }
@@ -145,62 +144,32 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     await syncUserState(data.user);
   };
 
-  const signUpWithEmail = async (
-    email: string,
-    password: string,
-    fullName: string,
-    role: UserRole = 'buyer'
-  ) => {
-    const safeRole: UserRole = role === 'seller' || role === 'dealer' ? role : 'buyer';
+  const signUpWithEmail = async (email: string, password: string, fullName: string) => {
     const supabase = getSupabaseClient();
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
       options: {
-        data: {
-          full_name: fullName,
-          role: safeRole,
-        },
+        data: { full_name: fullName },
+        emailRedirectTo: `${window.location.origin}/login`,
       },
     });
     if (error) throw error;
 
-    if (data.user) {
-      // The profile row is created by the handle_new_user trigger.
-      await syncUserState(data.user);
-    }
+    // No session means the project requires email confirmation first.
+    if (!data.session) return false;
+
+    // The profile row is created by the handle_new_user trigger.
+    await syncUserState(data.session.user);
+    return true;
   };
 
-  const sendPhoneOtp = async (phone: string) => {
+  const resendConfirmation = async (email: string) => {
     const supabase = getSupabaseClient();
-    const { error } = await supabase.auth.signInWithOtp({ phone });
-    if (error) throw error;
-  };
-
-  const verifyPhoneOtp = async (phone: string, token: string) => {
-    const supabase = getSupabaseClient();
-    const { data, error } = await supabase.auth.verifyOtp({
-      phone,
-      token,
-      type: 'sms',
-    });
-    if (error) throw error;
-    if (data.user) {
-      await syncUserState(data.user);
-    }
-  };
-
-  const signUp = async (phone: string, fullName: string, cnic: string) => {
-    const supabase = getSupabaseClient();
-    const { error } = await supabase.auth.signInWithOtp({
-      phone,
-      options: {
-        data: {
-          full_name: fullName,
-          cnic_hash: cnic,
-          role: 'buyer',
-        },
-      },
+    const { error } = await supabase.auth.resend({
+      type: 'signup',
+      email,
+      options: { emailRedirectTo: `${window.location.origin}/login` },
     });
     if (error) throw error;
   };
@@ -227,9 +196,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         signIn,
         signInWithEmail: signIn,
         signUpWithEmail,
-        sendPhoneOtp,
-        verifyPhoneOtp,
-        signUp,
+        resendConfirmation,
         signOut,
         refreshProfile,
       }}

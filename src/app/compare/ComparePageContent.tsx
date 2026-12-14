@@ -30,14 +30,13 @@ export function ComparePageContent() {
             listing:listings (
               id,
               year,
-              condition,
               mileage,
               fuel_type,
               transmission,
               category,
               color,
               specs,
-              photos,
+              images,
               makes (name),
               models (name)
             )
@@ -57,8 +56,8 @@ export function ComparePageContent() {
             model: l.models?.name || 'Unknown',
             year: l.year,
             price: a.current_highest_bid || 0,
-            images: l.photos || [],
-            condition: l.condition,
+            images: l.images || [],
+            condition: l.condition || 'used',
             mileage: l.mileage,
             fuelType: l.fuel_type,
             transmission: l.transmission,

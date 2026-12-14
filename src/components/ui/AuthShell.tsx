@@ -8,7 +8,7 @@ import { Car, Gavel, ShieldCheck, BadgeCheck } from 'lucide-react';
  */
 export function AuthShell({ children }: { children: ReactNode }) {
   return (
-    <div className="min-h-screen grid lg:grid-cols-[1fr_1.1fr]">
+    <div className="min-h-dvh grid lg:grid-cols-[1fr_1.1fr]">
       <aside className="hero-shell relative hidden lg:flex flex-col justify-between p-12 text-white overflow-hidden">
         <div aria-hidden className="iso-grid absolute inset-0 opacity-70" />
         <Link href="/" className="relative flex items-center gap-3 font-display text-2xl font-extrabold">

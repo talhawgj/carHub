@@ -20,11 +20,11 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   if (isDashboardOrAdmin) {
-    return <><ScrollFX /><div className="scroll-progress" aria-hidden /><main className="min-h-screen flex flex-col bg-[#092228] text-[#f0f5f0]">{children}</main></>;
+    return <><ScrollFX /><div className="scroll-progress" aria-hidden /><main className="min-h-dvh flex flex-col bg-[#092228] text-[#f0f5f0]">{children}</main></>;
   }
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="flex flex-col min-h-dvh">
       <ScrollFX />
       <div className="scroll-progress" aria-hidden />
       <a href="#main" className="skip-link btn-3d btn-3d-orange">Skip to content</a>

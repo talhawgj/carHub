@@ -259,7 +259,7 @@ h1, h2, h3, .font-display { font-family: var(--font-display); }
 }
 
 /* Dashboard chrome */
-.dashboard-shell { min-height: 100vh; background: var(--bg); }
+.dashboard-shell { min-height: 100vh; min-height: 100dvh; background: var(--bg); }
 .dashboard-sidebar {
   background: linear-gradient(180deg, #0d2c33 0%, #071b20 100%);
   border-right: 1px solid var(--line);
@@ -280,9 +280,6 @@ h1, h2, h3, .font-display { font-family: var(--font-display); }
   font-size: .68rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase;
 }
 
-@media (max-width: 767px) {
-  .hero-shell { padding-top: 3.5rem; }
-}
 
 /* ---------- layout utilities ---------- */
 @utility container {
@@ -490,3 +487,12 @@ input, textarea, select { color-scheme: dark; }
 /* brand logos sit on a light chip so dark/opaque logos stay readable */
 .brand-logo { background: #f0f5f0; border-radius: 10px; padding: .35rem .55rem; transition: transform .5s var(--ease-out); }
 .group:hover .brand-logo { transform: scale(1.08) rotate(-2deg); }
+
+/* ---------- mobile polish ---------- */
+html { -webkit-text-size-adjust: 100%; }
+body { overflow-x: hidden; -webkit-tap-highlight-color: transparent; }
+button, a, [role="button"] { touch-action: manipulation; }
+/* 16px inputs stop iOS Safari zooming the page on focus */
+@media (max-width: 767px) {
+  .form-input, .form-select, input, select, textarea { font-size: 16px; }
+}

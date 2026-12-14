@@ -5,25 +5,19 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { AuthShell } from '@/components/ui/AuthShell';
 import { useAuth } from '@/lib/authContext';
-import { Car, Mail, Lock, Phone, ArrowRight, Eye, EyeOff, Sparkles } from 'lucide-react';
+import { Car, Mail, Lock, ArrowRight, Eye, EyeOff, Sparkles } from 'lucide-react';
 
 export default function LoginPage() {
-  const [tab, setTab] = useState<'email' | 'phone'>('email');
-  
-  // Email states
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
 
-  // Phone states
-  const [phone, setPhone] = useState('');
-  const [otp, setOtp] = useState('');
-  const [otpSent, setOtpSent] = useState(false);
-
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const { user, signIn, sendPhoneOtp, verifyPhoneOtp } = useAuth();
+  const { user, signIn, resendConfirmation } = useAuth();
+  const [needsConfirm, setNeedsConfirm] = useState(false);
+  const [info, setInfo] = useState('');
   const router = useRouter();
 
   useEffect(() => {
@@ -35,35 +29,32 @@ export default function LoginPage() {
   const handleEmailSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    setInfo('');
+    setNeedsConfirm(false);
     setLoading(true);
 
     try {
       await signIn(email, password);
       router.push('/dashboard');
     } catch (err: any) {
-      setError(err.message || 'Invalid email or password');
+      if (/not confirmed/i.test(err?.message || '')) {
+        setNeedsConfirm(true);
+        setError('Please confirm your email first — check your inbox for the confirmation link.');
+      } else {
+        setError(err.message || 'Invalid email or password');
+      }
     } finally {
       setLoading(false);
     }
   };
 
-  const handlePhoneSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleResend = async () => {
     setError('');
-    setLoading(true);
-
     try {
-      if (!otpSent) {
-        await sendPhoneOtp(phone);
-        setOtpSent(true);
-      } else {
-        await verifyPhoneOtp(phone, otp);
-        router.push('/dashboard');
-      }
+      await resendConfirmation(email);
+      setInfo('Confirmation email sent. Check your inbox (and spam).');
     } catch (err: any) {
-      setError(err.message || 'Phone verification failed');
-    } finally {
-      setLoading(false);
+      setError(err.message || 'Could not resend confirmation email');
     }
   };
 
@@ -87,35 +78,23 @@ export default function LoginPage() {
             <p className="text-xs text-slate-500">Sign in to participate in auctions and manage your garage</p>
           </div>
 
-          {/* Method Tabs */}
-          <div className="flex well p-1">
-            <button
-              type="button"
-              onClick={() => { setTab('email'); setError(''); }}
-              className={`flex-1 py-2 rounded-lg text-xs font-bold transition ${
-                tab === 'email' ? 'bg-white text-slate-900 shadow-[0_2px_0_#cdd7e8]' : 'text-slate-500 hover:text-slate-900'
-              }`}
-            >
-              Email & Password
-            </button>
-            <button
-              type="button"
-              onClick={() => { setTab('phone'); setError(''); }}
-              className={`flex-1 py-2 rounded-lg text-xs font-bold transition ${
-                tab === 'phone' ? 'bg-white text-slate-900 shadow-[0_2px_0_#cdd7e8]' : 'text-slate-500 hover:text-slate-900'
-              }`}
-            >
-              Phone SMS OTP
-            </button>
-          </div>
-
           {error && (
             <div className="p-3.5 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 text-xs font-bold">
               {error}
+              {needsConfirm && (
+                <button type="button" onClick={handleResend} className="block mt-2 underline">
+                  Resend confirmation email
+                </button>
+              )}
+            </div>
+          )}
+          {info && (
+            <div className="p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-700 text-xs font-bold">
+              {info}
             </div>
           )}
 
-          {tab === 'email' ? (
+          {(
             <form onSubmit={handleEmailSubmit} className="space-y-4">
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1.5">Email Address</label>
@@ -166,50 +145,6 @@ export default function LoginPage() {
                     <span>Sign In</span>
                     <ArrowRight className="w-4 h-4" />
                   </>
-                )}
-              </button>
-            </form>
-          ) : (
-            <form onSubmit={handlePhoneSubmit} className="space-y-4">
-              {!otpSent ? (
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1.5">Phone Number</label>
-                  <div className="relative">
-                    <Phone className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                    <input
-                      type="tel"
-                      value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
-                      required
-                      placeholder="+92 300 1234567"
-                      className="form-input !pl-10 font-bold"
-                    />
-                  </div>
-                </div>
-              ) : (
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1.5">6-Digit Code</label>
-                  <input
-                    type="text"
-                    value={otp}
-                    onChange={(e) => setOtp(e.target.value)}
-                    required
-                    maxLength={6}
-                    placeholder="123456"
-                    className="form-input !text-center !text-lg !tracking-widest font-bold"
-                  />
-                </div>
-              )}
-
-              <button
-                type="submit"
-                disabled={loading}
-                className="btn-3d btn-3d-orange w-full"
-              >
-                {loading ? (
-                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                ) : (
-                  <span>{!otpSent ? 'Send Verification Code' : 'Verify & Sign In'}</span>
                 )}
               </button>
             </form>

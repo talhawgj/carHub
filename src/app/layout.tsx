@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Hanken_Grotesk } from "next/font/google";
 import { AuthProvider } from "@/lib/authContext";
 import QueryProvider from "@/components/QueryProvider";
@@ -13,6 +13,13 @@ export const metadata: Metadata = {
   title: "CarMandi | Transparent Car Auctions & Verified Marketplace",
   description: "Pakistan's trusted digital car auction and marketplace. Live 14-day transparent bidding, Autofy 200+ point verified inspections, and direct classifieds.",
   icons: { icon: "/favicon.svg" },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#092228",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

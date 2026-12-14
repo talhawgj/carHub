@@ -186,7 +186,7 @@ export default function Home() {
   return (
     <div className="min-h-screen flex flex-col">
       {/* ===== HERO ===== */}
-      <section className="hero-shell relative -mt-[76px] pt-40 pb-32 text-white overflow-hidden rounded-b-[40px]">
+      <section className="hero-shell relative -mt-[76px] pt-32 sm:pt-40 pb-24 sm:pb-32 text-white overflow-hidden rounded-b-[40px]">
         <div aria-hidden className="iso-grid absolute inset-0 opacity-70" />
         <div className="container relative z-10 mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid items-center gap-14 lg:grid-cols-[1.05fr_1fr]">

@@ -47,7 +47,7 @@ export default function AdminLayout({
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-screen bg-slate-900 text-white">
+      <div className="flex items-center justify-center h-dvh bg-slate-900 text-white">
         <div className="text-center">
           <div className="inline-block animate-spin rounded-full h-10 w-10 border-4 border-orange-500 border-t-transparent" />
           <p className="text-slate-400 text-xs font-bold mt-4">Verifying Admin Credentials...</p>
@@ -70,7 +70,7 @@ export default function AdminLayout({
   ];
 
   return (
-    <div className="dashboard-shell flex h-screen overflow-hidden font-sans text-slate-800">
+    <div className="dashboard-shell flex h-dvh overflow-hidden font-sans text-slate-800">
       
       {/* Desktop Sidebar */}
       <aside
@@ -144,7 +144,7 @@ export default function AdminLayout({
       <div className="flex-1 flex flex-col overflow-hidden">
         
         {/* Top Navbar */}
-        <header className="slab !rounded-2xl mx-3 mt-3 h-16 px-5 lg:px-6 flex items-center justify-between z-20">
+        <header className="slab !rounded-2xl mx-3 mt-3 h-16 px-3 sm:px-5 lg:px-6 flex items-center justify-between z-20">
           <div className="flex items-center gap-3">
             <button
               onClick={() => setSidebarOpen(!sidebarOpen)}

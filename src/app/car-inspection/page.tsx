@@ -29,7 +29,7 @@ export default function CarInspectionLandingPage() {
     <div className="min-h-screen">
 
       {/* Hero */}
-      <section className="hero-shell relative -mt-[76px] pt-40 pb-24 px-4 text-white rounded-b-[40px] overflow-hidden">
+      <section className="hero-shell relative -mt-[76px] pt-32 sm:pt-40 pb-16 sm:pb-24 px-4 text-white rounded-b-[40px] overflow-hidden">
         <div aria-hidden className="iso-grid absolute inset-0 opacity-70" />
         <div className="relative max-w-3xl mx-auto text-center">
           <div className="inline-flex items-center gap-2 bg-[#86e0bc]/20 text-[#86e0bc] text-xs font-bold px-4 py-1.5 rounded-full mb-6 uppercase tracking-widest">

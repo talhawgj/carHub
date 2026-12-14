@@ -51,7 +51,7 @@ export default function DashboardLayout({
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-screen bg-slate-900 text-white">
+      <div className="flex items-center justify-center h-dvh bg-slate-900 text-white">
         <div className="text-center">
           <div className="inline-block animate-spin rounded-full h-10 w-10 border-4 border-orange-500 border-t-transparent" />
           <p className="text-slate-400 text-xs font-bold mt-4">Loading Dashboard...</p>
@@ -66,8 +66,8 @@ export default function DashboardLayout({
 
   const navItems = [
     { href: '/dashboard', label: 'Overview', icon: LayoutDashboard },
-    { href: '/dashboard/garage', label: 'My Garage (Seller)', icon: Car },
-    { href: '/dashboard/bids', label: 'My Bids (Buyer)', icon: Gavel },
+    { href: '/dashboard/garage', label: 'My Listings', icon: Car },
+    { href: '/dashboard/bids', label: 'My Bids', icon: Gavel },
     { href: '/dashboard/inspections', label: 'My Inspections', icon: ShieldCheck },
     { href: '/dashboard/payments', label: 'Payments', icon: CreditCard },
     { href: '/dashboard/settings', label: 'Settings', icon: Settings },
@@ -75,7 +75,7 @@ export default function DashboardLayout({
   ];
 
   return (
-    <div className="dashboard-shell flex h-screen overflow-hidden font-sans text-slate-800">
+    <div className="dashboard-shell flex h-dvh overflow-hidden font-sans text-slate-800">
       
       {/* Desktop Sidebar */}
       <aside
@@ -168,7 +168,7 @@ export default function DashboardLayout({
       <div className="flex-1 flex flex-col overflow-hidden">
         
         {/* Top Header */}
-        <header className="slab !rounded-2xl mx-3 mt-3 h-16 px-5 lg:px-6 flex items-center justify-between z-20">
+        <header className="slab !rounded-2xl mx-3 mt-3 h-16 px-3 sm:px-5 lg:px-6 flex items-center justify-between z-20">
           <div className="flex items-center gap-3">
             <button
               onClick={() => setSidebarOpen(!sidebarOpen)}
@@ -197,12 +197,13 @@ export default function DashboardLayout({
             <Link
               href="/"
               className="text-xs font-bold text-slate-600 hover:text-orange-600 flex items-center gap-1 well hover:bg-white px-3 py-1.5 transition"
+              aria-label="Marketplace"
             >
-              <span>Marketplace</span>
+              <span className="hidden sm:inline">Marketplace</span>
               <ExternalLink className="w-3.5 h-3.5" />
             </Link>
 
-            <div className="h-4 w-px bg-slate-200" />
+            <div className="h-4 w-px bg-slate-200 hidden sm:block" />
 
             <div className="flex items-center gap-2">
               <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-[#0d2c33] to-blue-700 text-white flex items-center justify-center font-bold text-xs shadow-sm">
@@ -283,7 +284,7 @@ export default function DashboardLayout({
       {/* Mobile bottom tab bar */}
       <nav
         aria-label="Dashboard"
-        className="md:hidden fixed bottom-3 inset-x-3 z-40 slab !rounded-2xl !shadow-[0_5px_0_#cdd7e8,0_16px_32px_rgba(0,0,0,.25)] flex justify-around p-1.5"
+        className="md:hidden fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] inset-x-3 z-40 slab !rounded-2xl !shadow-[0_5px_0_#cdd7e8,0_16px_32px_rgba(0,0,0,.25)] flex justify-around p-1.5"
       >
         {[navItems[0], navItems[1], navItems[2], navItems[3]].map((item) => {
           const active = pathname === item.href;
