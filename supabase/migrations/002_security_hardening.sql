@@ -80,7 +80,15 @@ GRANT SELECT ON public.public_profiles TO anon, authenticated;
 
 -- The legacy "users" view ran with the owner's rights and bypassed RLS entirely.
 -- Make it respect the caller's policies.
-ALTER VIEW IF EXISTS public.users SET (security_invoker = true);
+DO $$
+BEGIN
+    IF EXISTS (
+        SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+        WHERE n.nspname = 'public' AND c.relname = 'users' AND c.relkind = 'v'
+    ) THEN
+        ALTER VIEW public.users SET (security_invoker = true);
+    END IF;
+END $$;
 
 -- ---------------------------------------------------------------------------------
 -- BIDS: only place_bid_atomic may create bids

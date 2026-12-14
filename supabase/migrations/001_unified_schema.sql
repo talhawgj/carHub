@@ -98,8 +98,20 @@ CREATE TRIGGER on_auth_user_created
     AFTER INSERT ON auth.users
     FOR EACH ROW EXECUTE FUNCTION handle_new_user();
 
--- Backwards compatibility view if legacy code queries users
-CREATE OR REPLACE VIEW users AS SELECT * FROM profiles;
+-- Backwards compatibility view if legacy code queries users.
+-- Skipped when public.users already exists as a real table (older schema): Postgres
+-- cannot replace a table with a view, and the app only uses public.profiles.
+DO $$
+BEGIN
+    IF EXISTS (
+        SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+        WHERE n.nspname = 'public' AND c.relname = 'users' AND c.relkind IN ('r', 'p')
+    ) THEN
+        RAISE NOTICE 'public.users is a table; skipping compatibility view';
+    ELSE
+        CREATE OR REPLACE VIEW public.users AS SELECT * FROM public.profiles;
+    END IF;
+END $$;
 
 -- 4. MAKES & MODELS
 CREATE TABLE IF NOT EXISTS makes (
