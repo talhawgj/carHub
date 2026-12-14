@@ -32,13 +32,13 @@ export default function CarInspectionLandingPage() {
       <section className="hero-shell relative -mt-[76px] pt-32 sm:pt-40 pb-16 sm:pb-24 px-4 text-white rounded-b-[40px] overflow-hidden">
         <div aria-hidden className="iso-grid absolute inset-0 opacity-70" />
         <div className="relative max-w-3xl mx-auto text-center">
-          <div className="inline-flex items-center gap-2 bg-[#86e0bc]/20 text-[#86e0bc] text-xs font-bold px-4 py-1.5 rounded-full mb-6 uppercase tracking-widest">
+          <div className="inline-flex items-center gap-2 bg-[var(--mint)]/20 text-[color:var(--mint)] text-xs font-bold px-4 py-1.5 rounded-full mb-6 uppercase tracking-widest">
             <Shield className="w-3.5 h-3.5" />
             Autofy Certified
           </div>
           <h1 className="font-black text-4xl md:text-6xl leading-tight mb-6">
             200-Point <br />
-            <span className="text-[#86e0bc]">Digital Inspection</span>
+            <span className="text-[color:var(--mint)]">Digital Inspection</span>
           </h1>
           <p className="text-lg text-white/80 leading-relaxed mb-10 max-w-2xl mx-auto">
             Every car on CarMandi goes through our rigorous Autofy inspection process.
@@ -66,7 +66,7 @@ export default function CarInspectionLandingPage() {
         <div className="relative max-w-4xl mx-auto mt-16 grid grid-cols-2 md:grid-cols-4 gap-4">
           {TRUST_STATS.map(stat => (
             <div key={stat.label} className="glass text-center rounded-2xl p-4">
-              <p className="text-2xl font-black text-[#86e0bc]">{stat.value}</p>
+              <p className="text-2xl font-black text-[color:var(--mint)]">{stat.value}</p>
               <p className="text-xs text-white/70 mt-1">{stat.label}</p>
             </div>
           ))}
@@ -86,7 +86,7 @@ export default function CarInspectionLandingPage() {
               const Icon = feature.icon;
               return (
                 <div key={feature.title} className="slab p-8 border-gray-100">
-                  <div className="w-14 h-14 rounded-2xl bg-[#153a41] flex items-center justify-center mb-5 shadow-[0_4px_0_#04141a]">
+                  <div className="w-14 h-14 rounded-2xl bg-[var(--surface)] flex items-center justify-center mb-5 shadow-[0_4px_0_var(--edge-navy)]">
                     <Icon className="w-7 h-7 text-orange-400" />
                   </div>
                   <h3 className="font-bold text-xl text-gray-900 mb-3">{feature.title}</h3>
@@ -99,7 +99,7 @@ export default function CarInspectionLandingPage() {
       </section>
 
       {/* How It Works */}
-      <section className="bg-[#0d2c33]/70 iso-grid-light border-y border-[rgba(135,148,139,.25)] py-20 px-4">
+      <section className="bg-[var(--surface-2)]/70 iso-grid-light border-y border-[rgba(135,148,139,.25)] py-20 px-4">
         <div className="max-w-3xl mx-auto">
           <div className="text-center mb-14">
             <h2 className="text-3xl font-black text-[#f0f5f0]">How It Works</h2>
@@ -109,7 +109,7 @@ export default function CarInspectionLandingPage() {
           <div className="space-y-4">
             {STEPS.map((s, i) => (
               <div key={s.step} className="slab flex gap-6 items-start p-6">
-                <div className="flex-shrink-0 w-14 h-14 rounded-2xl bg-[#153a41] flex items-center justify-center shadow-[0_4px_0_#04141a]">
+                <div className="flex-shrink-0 w-14 h-14 rounded-2xl bg-[var(--surface)] flex items-center justify-center shadow-[0_4px_0_var(--edge-navy)]">
                   <span className="font-display font-extrabold text-2xl text-orange-400">{s.step}</span>
                 </div>
                 <div>
@@ -134,7 +134,7 @@ export default function CarInspectionLandingPage() {
 
       {/* Certification Banner */}
       <section className="py-16 px-4">
-        <div className="max-w-5xl mx-auto bg-gradient-to-r from-[#153a41] to-[#2f8fa3] rounded-3xl p-10 text-white text-center shadow-[0_8px_0_#04141a,0_28px_48px_rgba(0,0,0,.3)]">
+        <div className="max-w-5xl mx-auto bg-gradient-to-r from-[var(--surface)] to-[#2f8fa3] rounded-3xl p-10 text-white text-center shadow-[0_8px_0_var(--edge-navy),0_28px_48px_rgba(0,0,0,.3)]">
           <div className="flex justify-center mb-4">
             <Shield className="w-14 h-14 text-white/80" />
           </div>

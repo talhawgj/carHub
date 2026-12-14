@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import type { FilterOptions } from '@/types';
+import { Select } from '@/components/ui/Select';
 
 interface PropertyFilterProps {
   onFilterChange: (filters: FilterOptions) => void;
@@ -52,7 +53,7 @@ export default function PropertyFilter({ onFilterChange }: PropertyFilterProps) 
           <label className="block text-sm font-medium text-gray-700 mb-1">
             Sort By
           </label>
-          <select
+          <Select
             value={filters.sortBy || 'newest'}
             onChange={(e) => handleChange('sortBy', e.target.value)}
             className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none text-sm text-gray-900 bg-white"
@@ -61,7 +62,7 @@ export default function PropertyFilter({ onFilterChange }: PropertyFilterProps) 
             <option value="oldest">Oldest First</option>
             <option value="price-low">Price: Low to High</option>
             <option value="price-high">Price: High to Low</option>
-          </select>
+          </Select>
         </div>
 
         {expanded && (
@@ -127,7 +128,7 @@ export default function PropertyFilter({ onFilterChange }: PropertyFilterProps) 
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 Condition
               </label>
-              <select
+              <Select
                 value={filters.condition || ''}
                 onChange={(e) => handleChange('condition', e.target.value || undefined)}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none text-sm text-gray-900 bg-white"
@@ -136,7 +137,7 @@ export default function PropertyFilter({ onFilterChange }: PropertyFilterProps) 
                 <option value="new">New</option>
                 <option value="used">Used</option>
                 <option value="refurbished">Refurbished</option>
-              </select>
+              </Select>
             </div>
 
             {/* Fuel Type */}
@@ -144,7 +145,7 @@ export default function PropertyFilter({ onFilterChange }: PropertyFilterProps) 
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 Fuel Type
               </label>
-              <select
+              <Select
                 value={filters.fuelType || ''}
                 onChange={(e) => handleChange('fuelType', e.target.value || undefined)}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none text-sm text-gray-900 bg-white"
@@ -154,7 +155,7 @@ export default function PropertyFilter({ onFilterChange }: PropertyFilterProps) 
                 <option value="diesel">Diesel</option>
                 <option value="hybrid">Hybrid</option>
                 <option value="electric">Electric</option>
-              </select>
+              </Select>
             </div>
           </>
         )}

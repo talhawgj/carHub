@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { getSupabaseClient } from '@/lib/supabase';
 import { publishAuction } from '@/app/actions/admin';
 import { uploadImage } from '@/app/actions/upload';
+import { Select } from '@/components/ui/Select';
 import { 
   ShieldCheck, 
   ArrowLeft, 
@@ -235,7 +236,7 @@ export default function ReviewInspectionPage({
                 <label className="block text-xs font-bold text-slate-700 mb-1.5">
                   Auction Duration
                 </label>
-                <select
+                <Select
                   value={durationDays}
                   onChange={(e) => setDurationDays(Number(e.target.value))}
                   className="form-input w-full !px-3.5 !py-2.5 !text-xs !font-bold"
@@ -244,7 +245,7 @@ export default function ReviewInspectionPage({
                   <option value={7}>7 Days (Standard)</option>
                   <option value={14}>14 Days (Recommended)</option>
                   <option value={21}>21 Days (Extended)</option>
-                </select>
+                </Select>
               </div>
             </div>
 

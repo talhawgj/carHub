@@ -20,7 +20,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   if (isDashboardOrAdmin) {
-    return <><ScrollFX /><div className="scroll-progress" aria-hidden /><main className="min-h-dvh flex flex-col bg-[#092228] text-[#f0f5f0]">{children}</main></>;
+    return <><ScrollFX /><div className="scroll-progress" aria-hidden /><main className="min-h-dvh flex flex-col bg-[var(--bg)] text-[#f0f5f0]">{children}</main></>;
   }
 
   return (
@@ -35,7 +35,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       {/* Floating WhatsApp Quick Contact */}
       <a
         id="whatsapp-btn"
-        href="https://wa.me/923001234567"
+        href="https://wa.me/923096444416"
         target="_blank"
         rel="noopener noreferrer"
         title="Chat on WhatsApp"

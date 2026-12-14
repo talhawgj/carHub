@@ -23,6 +23,7 @@ import {
   Settings
 } from 'lucide-react';
 import NotificationsBadge from '@/components/NotificationsBadge';
+import { BrandMark } from '@/components/BrandMark';
 
 export default function DashboardLayout({
   children,
@@ -90,14 +91,12 @@ export default function DashboardLayout({
       <aside
         className={`${
           sidebarOpen ? 'w-64' : 'w-20'
-        } dashboard-sidebar text-white transition-all duration-300 flex flex-col z-30 hidden md:flex md:my-3 md:ml-3 rounded-3xl shadow-[0_6px_0_#04141a,0_24px_48px_rgba(0,0,0,.35)]`}
+        } dashboard-sidebar text-white transition-all duration-300 flex flex-col z-30 hidden md:flex md:my-3 md:ml-3 rounded-3xl shadow-[0_6px_0_var(--edge-navy),0_24px_48px_rgba(0,0,0,.35)]`}
       >
         {/* Brand header */}
         <div className="h-16 flex items-center px-4 border-b border-white/10 justify-between">
           <Link href="/" className="flex items-center gap-3 overflow-hidden">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-orange-500 to-amber-500 flex items-center justify-center flex-shrink-0 text-white shadow-md">
-              <Car className="w-5 h-5 stroke-[2.2]" />
-            </div>
+            <BrandMark size="w-9 h-9" />
             {sidebarOpen && (
               <div className="truncate">
                 <h1 className="font-black text-sm tracking-tight text-white">CarMandi</h1>
@@ -120,7 +119,7 @@ export default function DashboardLayout({
                 href={item.href}
                 className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all ${
                   active
-                    ? 'bg-orange-500 text-white shadow-[0_3px_0_#2f8f6e,0_8px_14px_rgba(134,224,188,.3)] -translate-y-0.5'
+                    ? 'bg-orange-500 text-white shadow-[0_3px_0_var(--edge-orange),0_8px_14px_rgb(var(--accent-rgb) / .3)] -translate-y-0.5'
                     : 'text-[#b8ccc9] hover:text-white hover:bg-white/10'
                 }`}
                 title={item.label}
@@ -215,7 +214,7 @@ export default function DashboardLayout({
             <div className="h-4 w-px bg-slate-200 hidden sm:block" />
 
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-[#0d2c33] to-blue-700 text-white flex items-center justify-center font-bold text-xs shadow-sm">
+              <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-[var(--surface-2)] to-blue-700 text-white flex items-center justify-center font-bold text-xs shadow-sm">
                 {(user.name || 'U')[0].toUpperCase()}
               </div>
               <span className="text-xs font-bold text-slate-800 hidden sm:inline">
@@ -235,7 +234,7 @@ export default function DashboardLayout({
       {/* Mobile Drawer */}
       {mobileOpen && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex md:hidden" onClick={() => setMobileOpen(false)}>
-          <div className="w-72 bg-[#0d2c33] text-white h-dvh overflow-y-auto overscroll-contain p-4 flex flex-col justify-between gap-6" onClick={(e) => e.stopPropagation()}>
+          <div className="w-72 bg-[var(--surface-2)] text-white h-dvh overflow-y-auto overscroll-contain p-4 flex flex-col justify-between gap-6" onClick={(e) => e.stopPropagation()}>
             <div>
               <div className="flex items-center justify-between pb-4 border-b border-white/10 mb-4">
                 <span className="font-bold text-sm">CarMandi Workspace</span>
@@ -303,7 +302,7 @@ export default function DashboardLayout({
               href={item.href}
               aria-current={active ? 'page' : undefined}
               className={`flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-[10px] font-bold transition ${
-                active ? 'bg-orange-500 text-white shadow-[0_3px_0_#2f8f6e] -translate-y-1' : 'text-slate-500'
+                active ? 'bg-orange-500 text-white shadow-[0_3px_0_var(--edge-orange)] -translate-y-1' : 'text-slate-500'
               }`}
             >
               <item.icon className="w-5 h-5" />

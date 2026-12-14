@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Car, Gavel, ShieldCheck, BadgeCheck } from 'lucide-react';
+import { BrandMark } from '@/components/BrandMark';
 
 /**
  * Split auth layout: layered 2.5D scene on the left (desktop only),
@@ -12,9 +13,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
       <aside className="hero-shell relative hidden lg:flex flex-col justify-between p-12 text-white overflow-hidden">
         <div aria-hidden className="iso-grid absolute inset-0 opacity-70" />
         <Link href="/" className="relative flex items-center gap-3 font-display text-2xl font-extrabold">
-          <span className="w-11 h-11 rounded-xl bg-gradient-to-tr from-orange-500 to-amber-500 flex items-center justify-center shadow-[0_3px_0_#2f8f6e]">
-            <Car className="w-6 h-6" />
-          </span>
+          <BrandMark size="w-11 h-11" iconSize="w-6 h-6" />
           CarMandi
         </Link>
 
@@ -22,7 +21,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
         <div aria-hidden className="relative mx-auto my-10 h-72 w-72" style={{ perspective: 900 }}>
           <div className="absolute inset-0" style={{ transform: 'rotateX(58deg) rotateZ(-38deg)', transformStyle: 'preserve-3d' }}>
             {[
-              { Icon: Car, color: '#86e0bc', z: 0, label: 'List' },
+              { Icon: Car, color: 'var(--mint)', z: 0, label: 'List' },
               { Icon: ShieldCheck, color: '#4ade80', z: 46, label: 'Verify' },
               { Icon: Gavel, color: '#e8b052', z: 92, label: 'Bid' },
             ].map(({ Icon, color, z }, i) => (
@@ -31,8 +30,8 @@ export function AuthShell({ children }: { children: ReactNode }) {
                 className={`absolute inset-6 rounded-3xl flex items-center justify-center ${i === 1 ? 'float-med' : 'float-slow'}`}
                 style={{
                   translate: `0 0 ${z}px`,
-                  background: '#153a41',
-                  boxShadow: '0 10px 0 #04141a, 0 30px 40px rgba(0,0,0,.35)',
+                  background: 'var(--surface)',
+                  boxShadow: '0 10px 0 var(--edge-navy), 0 30px 40px rgba(0,0,0,.35)',
                 }}
               >
                 <Icon className="w-14 h-14" style={{ color }} />

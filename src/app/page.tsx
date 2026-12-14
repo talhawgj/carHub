@@ -144,7 +144,7 @@ export default function Home() {
           <div className="grid items-center gap-14 lg:grid-cols-[1.05fr_1fr]">
             {/* copy + search */}
             <div className="space-y-6">
-              <span className="chip-3d enter" style={{ color: '#a6ecd0' }}>
+              <span className="chip-3d enter" style={{ color: 'var(--orange-light)' }}>
                 <Sparkles className="w-3.5 h-3.5" /> Pakistan&apos;s #1 digital car auction marketplace
               </span>
 
@@ -174,7 +174,7 @@ export default function Home() {
                       onClick={() => setActiveTab(key)}
                       className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-xs font-bold transition-all ${
                         activeTab === key
-                          ? 'bg-orange-500 text-white shadow-[0_2px_0_#2f8f6e]'
+                          ? 'bg-orange-500 text-white shadow-[0_2px_0_var(--edge-orange)]'
                           : 'text-[#b8ccc9] hover:text-white'
                       }`}
                     >
@@ -200,7 +200,7 @@ export default function Home() {
                       placeholder="Civic RS, Corolla, Lahore..."
                       value={searchTerm}
                       onChange={(e) => setSearchTerm(e.target.value)}
-                      className="form-input !bg-[#0b262c] !pl-12 !py-3.5 font-medium"
+                      className="form-input !bg-[var(--well-bg)] !pl-12 !py-3.5 font-medium"
                     />
                   </div>
                   <button type="submit" className="btn-3d btn-3d-orange btn-3d-lg whitespace-nowrap">
@@ -237,7 +237,7 @@ export default function Home() {
               const Icon = metric.icon;
               return (
                 <div key={i} data-reveal="zoom" className={`slab p-4 sm:p-5 flex flex-col items-start sm:flex-row sm:items-center gap-3 sm:gap-4 ${i % 2 ? "lg:translate-y-2" : ""}`}>
-                  <div className="w-12 h-12 shrink-0 rounded-2xl bg-[#153a41] text-orange-400 flex items-center justify-center shadow-[0_4px_0_#04141a]">
+                  <div className="w-12 h-12 shrink-0 rounded-2xl bg-[var(--surface)] text-orange-400 flex items-center justify-center shadow-[0_4px_0_var(--edge-navy)]">
                     <Icon className="w-6 h-6" />
                   </div>
                   <div>
@@ -289,7 +289,7 @@ export default function Home() {
       </section>
 
       {/* ===== HOW IT WORKS: stepped path ===== */}
-      <section className="py-20 bg-[#0d2c33]/70 iso-grid-light border-y border-[rgba(135,148,139,.25)]">
+      <section className="py-20 bg-[var(--surface-2)]/70 iso-grid-light border-y border-[rgba(135,148,139,.25)]">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div data-reveal className="text-center max-w-2xl mx-auto mb-16">
             <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">How CarMandi works</h2>
@@ -309,9 +309,9 @@ export default function Home() {
               const Icon = st.icon;
               return (
                 <div key={st.step} data-reveal className="relative text-center" style={{ translate: `0 ${idx * 10}px` }}>
-                  <div className="relative mx-auto mb-5 w-[4.5rem] h-[4.5rem] rounded-3xl bg-[#153a41] text-orange-400 flex items-center justify-center shadow-[0_6px_0_#04141a,0_16px_28px_rgba(0,0,0,.4)]">
+                  <div className="relative mx-auto mb-5 w-[4.5rem] h-[4.5rem] rounded-3xl bg-[var(--surface)] text-orange-400 flex items-center justify-center shadow-[0_6px_0_var(--edge-navy),0_16px_28px_rgba(0,0,0,.4)]">
                     <Icon className="w-8 h-8" />
-                    <span className="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-orange-500 text-white text-[11px] font-extrabold flex items-center justify-center shadow-[0_2px_0_#2f8f6e]">
+                    <span className="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-orange-500 text-white text-[11px] font-extrabold flex items-center justify-center shadow-[0_2px_0_var(--edge-orange)]">
                       {st.step}
                     </span>
                   </div>

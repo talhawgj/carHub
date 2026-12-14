@@ -179,7 +179,7 @@ export function AuctionDetailClient({ initialAuction }: { initialAuction: any })
                   className="w-full h-full object-cover"
                 />
                 <div className="absolute top-4 left-4 flex gap-2">
-                  <span className="chip-3d" style={{ color: '#a6ecd0' }}>
+                  <span className="chip-3d" style={{ color: 'var(--orange-light)' }}>
                     <Flame className="w-3.5 h-3.5" />
                     <span>Live 14-Day Auction</span>
                   </span>
@@ -197,7 +197,7 @@ export function AuctionDetailClient({ initialAuction }: { initialAuction: any })
                     key={i}
                     onClick={() => setActiveImage(i)}
                     className={`relative w-20 h-16 rounded-xl overflow-hidden flex-shrink-0 border-2 transition-all ${
-                      activeImage === i ? 'border-orange-500 -translate-y-1 shadow-[0_4px_0_#2f8f6e]' : 'border-transparent opacity-70 hover:opacity-100'
+                      activeImage === i ? 'border-orange-500 -translate-y-1 shadow-[0_4px_0_var(--edge-orange)]' : 'border-transparent opacity-70 hover:opacity-100'
                     }`}
                   >
                     <img src={img} alt="" className="w-full h-full object-cover" />
@@ -310,7 +310,7 @@ export function AuctionDetailClient({ initialAuction }: { initialAuction: any })
           {/* Right Column: Live Bidding Console (4 cols sticky) */}
           <div className="lg:col-span-4 lg:sticky lg:top-28 space-y-6">
             
-            <div className="slab !rounded-3xl !border-2 !border-[#153a41] !shadow-[0_6px_0_#04141a,0_28px_48px_rgba(0,0,0,.25)] p-6 sm:p-7 space-y-5">
+            <div className="slab !rounded-3xl !border-2 !border-[color:var(--surface)] !shadow-[0_6px_0_var(--edge-navy),0_28px_48px_rgba(0,0,0,.25)] p-6 sm:p-7 space-y-5">
               
               {/* Header: Highest Bid */}
               <div className="text-center well p-4">

@@ -4,6 +4,8 @@ import { useState } from 'react';
 import { useAuth } from '@/lib/authContext';
 import { PasswordInput } from '@/components/ui/PasswordInput';
 import { User, Bell, Shield, Smartphone, Mail, Save, Loader2 } from 'lucide-react';
+import { Select } from '@/components/ui/Select';
+import { CitySelect } from '@/components/ui/CitySelect';
 
 export default function SettingsPage() {
   const { user, profile, refreshProfile } = useAuth();
@@ -66,7 +68,7 @@ export default function SettingsPage() {
               onClick={() => setActiveTab(tab.id)}
               className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors ${
                 activeTab === tab.id
-                  ? 'border-[#86e0bc] text-[#86e0bc]'
+                  ? 'border-[color:var(--mint)] text-[color:var(--mint)]'
                   : 'border-transparent text-gray-500 hover:text-gray-700'
               }`}
             >
@@ -82,12 +84,12 @@ export default function SettingsPage() {
         <div className="space-y-6">
           {/* Avatar */}
           <div className="flex items-center gap-4">
-            <div className="w-20 h-20 rounded-full bg-[#0d2c33] flex items-center justify-center text-white text-2xl font-bold">
+            <div className="w-20 h-20 rounded-full bg-[var(--surface-2)] flex items-center justify-center text-white text-2xl font-bold">
               {form.full_name?.[0]?.toUpperCase() || user?.email?.[0]?.toUpperCase() || 'U'}            </div>
             <div>
               <h3 className="font-semibold text-gray-900">{form.full_name || 'Your Name'}</h3>
               <p className="text-sm text-gray-500">{user?.email}</p>
-              <button className="mt-1 text-sm text-[#86e0bc] hover:underline">Change photo</button>
+              <button className="mt-1 text-sm text-[color:var(--mint)] hover:underline">Change photo</button>
             </div>
           </div>
 
@@ -99,7 +101,7 @@ export default function SettingsPage() {
                 name="full_name"
                 value={form.full_name}
                 onChange={handleChange}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#86e0bc]"
+                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[color:var(--mint)]"
               />
             </div>
             <div>
@@ -111,7 +113,7 @@ export default function SettingsPage() {
                   name="phone"
                   value={form.phone}
                   onChange={handleChange}
-                  className="w-full border border-gray-300 rounded-lg pl-9 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#86e0bc]"
+                  className="w-full border border-gray-300 rounded-lg pl-9 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[color:var(--mint)]"
                   placeholder="+92 300 1234567"
                 />
               </div>
@@ -131,17 +133,13 @@ export default function SettingsPage() {
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">City</label>
-              <select
+              <CitySelect
                 name="city"
                 value={form.city}
                 onChange={handleChange}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#86e0bc]"
-              >
-                <option value="">Select city...</option>
-                {['Lahore', 'Karachi', 'Islamabad', 'Rawalpindi', 'Faisalabad', 'Multan', 'Peshawar', 'Quetta'].map(c => (
-                  <option key={c} value={c}>{c}</option>
-                ))}
-              </select>
+                placeholder="Select city..."
+                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[color:var(--mint)]"
+              />
             </div>
           </div>
 
@@ -152,7 +150,7 @@ export default function SettingsPage() {
               value={form.bio}
               onChange={handleChange}
               rows={3}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#86e0bc] resize-none"
+              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[color:var(--mint)] resize-none"
               placeholder="Tell buyers a bit about yourself..."
             />
           </div>
@@ -181,7 +179,7 @@ export default function SettingsPage() {
                   onChange={handleChange}
                   className="sr-only peer"
                 />
-                <div className="w-11 h-6 bg-gray-200 peer-focus:ring-2 peer-focus:ring-[#86e0bc] rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#86e0bc]" />
+                <div className="w-11 h-6 bg-gray-200 peer-focus:ring-2 peer-focus:ring-[color:var(--mint)] rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[var(--mint)]" />
               </label>
             </div>
           ))}
@@ -208,7 +206,7 @@ export default function SettingsPage() {
                 <div key={label}>
                   <label className="block text-sm font-medium text-gray-700 mb-1">{label}</label>
                   <PasswordInput
-                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#86e0bc]"
+                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[color:var(--mint)]"
                     placeholder="••••••••"
                   />
                 </div>
@@ -235,7 +233,7 @@ export default function SettingsPage() {
           <button
             onClick={handleSave}
             disabled={saving}
-            className="flex items-center gap-2 px-6 py-2.5 bg-[#86e0bc] text-white rounded-lg font-medium hover:bg-[#6fcba6] disabled:opacity-60 transition-colors"
+            className="flex items-center gap-2 px-6 py-2.5 bg-[var(--mint)] text-white rounded-lg font-medium hover:bg-[var(--mint-dark)] disabled:opacity-60 transition-colors"
           >
             {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
             {saving ? 'Saving...' : 'Save Changes'}

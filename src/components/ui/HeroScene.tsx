@@ -50,7 +50,7 @@ export function HeroScene({ data }: { data: HeroSceneData }) {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={data.image} alt={data.title} className="h-full w-full object-cover" fetchPriority="high" />
             <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
-            <span className="absolute left-4 top-4 chip-3d" style={{ color: '#a6ecd0' }}>
+            <span className="absolute left-4 top-4 chip-3d" style={{ color: 'var(--orange-light)' }}>
               <span className="h-2 w-2 rounded-full bg-orange-500 animate-pulse" /> LIVE AUCTION
             </span>
             <div className="absolute bottom-4 left-4 right-4 text-white">
@@ -78,7 +78,7 @@ export function HeroScene({ data }: { data: HeroSceneData }) {
         </div>
 
         <div className="absolute -bottom-5 right-4 float-slow" style={{ translate: '0 0 110px' }}>
-          <div className="flex items-center gap-2 rounded-2xl bg-[#092228] px-3 py-2 text-white shadow-[0_5px_0_#04141a,0_24px_40px_rgba(0,0,0,.4)]">
+          <div className="flex items-center gap-2 rounded-2xl bg-[var(--bg)] px-3 py-2 text-white shadow-[0_5px_0_var(--edge-navy),0_24px_40px_rgba(0,0,0,.4)]">
             <Gavel className="h-4 w-4 text-orange-400" />
             <AuctionTimer endsAt={data.endsAt} variant="dark" />
           </div>

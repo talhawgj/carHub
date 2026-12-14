@@ -31,7 +31,7 @@ export function CarCard({ car }: CarCardProps) {
             </span>
           )}
           {/* price floats above the image edge */}
-          <span className="absolute -bottom-0 right-3 translate-y-0 chip-3d !text-base !px-3 !py-1.5 font-display tabular" style={{ color: '#86e0bc' }}>
+          <span className="absolute -bottom-0 right-3 translate-y-0 chip-3d !text-base !px-3 !py-1.5 font-display tabular" style={{ color: 'var(--mint)' }}>
             Rs. {car.price.toLocaleString()}
           </span>
         </div>

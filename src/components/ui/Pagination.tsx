@@ -96,7 +96,7 @@ export function Pagination({ page, totalPages, total, from, to, onChange, label 
                 onClick={() => onChange(n)}
                 aria-label={`Page ${n}`}
                 aria-current={n === page ? 'page' : undefined}
-                className={`${btn} ${n === page ? 'bg-orange-500 text-white shadow-[0_3px_0_#2f8f6e]' : idle}`}
+                className={`${btn} ${n === page ? 'bg-orange-500 text-white shadow-[0_3px_0_var(--edge-orange)]' : idle}`}
               >
                 {n}
               </button>

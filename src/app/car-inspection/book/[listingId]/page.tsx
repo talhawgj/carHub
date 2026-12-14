@@ -4,6 +4,7 @@ import { useState, use } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/authContext';
 import { createInspectionCheckoutSession } from '@/app/actions/payments';
+import { DatePicker, toISODate, parseISODate } from '@/components/ui/DatePicker';
 import { 
   Calendar, 
   Clock, 
@@ -15,11 +16,9 @@ import {
   Sparkles 
 } from 'lucide-react';
 
-const DATES = Array.from({ length: 7 }, (_, i) => {
-  const d = new Date();
-  d.setDate(d.getDate() + i + 1);
-  return d;
-});
+const addDays = (n: number) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + n); return d; };
+const MIN_DATE = addDays(1);
+const MAX_DATE = addDays(30);
 
 const TIME_SLOTS = [
   '09:00 AM',
@@ -41,7 +40,7 @@ export default function BookInspectionPage({
   const { user } = useAuth();
   const router = useRouter();
 
-  const [selectedDate, setSelectedDate] = useState<Date>(DATES[0]);
+  const [selectedDate, setSelectedDate] = useState<Date>(MIN_DATE);
   const [selectedTime, setSelectedTime] = useState<string>(TIME_SLOTS[0]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -64,7 +63,8 @@ export default function BookInspectionPage({
     try {
       const res = await createInspectionCheckoutSession(
         listingId,
-        selectedDate.toISOString(),
+        // local noon keeps the calendar day stable when serialised to UTC
+        new Date(selectedDate.getFullYear(), selectedDate.getMonth(), selectedDate.getDate(), 12).toISOString(),
         selectedTime
       );
 
@@ -113,33 +113,15 @@ export default function BookInspectionPage({
               <Calendar className="w-4 h-4 text-orange-500" />
               <span>1. Select Inspection Date</span>
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              {DATES.map((d, i) => {
-                const isSelected = selectedDate.toDateString() === d.toDateString();
-                return (
-                  <button
-                    key={i}
-                    type="button"
-                    onClick={() => setSelectedDate(d)}
-                    className={`p-3.5 rounded-2xl border text-center transition-all ${
-                      isSelected
-                        ? 'border-orange-500 bg-orange-50/30 text-orange-600 ring-2 ring-orange-500/20 shadow-sm'
-                        : 'border-slate-200 bg-white hover:border-slate-300 text-slate-700'
-                    }`}
-                  >
-                    <div className="text-[10px] font-bold text-slate-400 uppercase">
-                      {d.toLocaleDateString('en-US', { weekday: 'short' })}
-                    </div>
-                    <div className="text-lg font-black text-slate-900 mt-0.5">
-                      {d.getDate()}
-                    </div>
-                    <div className="text-[10px] font-semibold text-slate-500">
-                      {d.toLocaleDateString('en-US', { month: 'short' })}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
+            <DatePicker
+              value={toISODate(selectedDate)}
+              onChange={(v) => { const d = parseISODate(v); if (d) setSelectedDate(d); }}
+              min={toISODate(MIN_DATE)}
+              max={toISODate(MAX_DATE)}
+              aria-label="Inspection date"
+              className="form-input w-full sm:max-w-xs !px-4 !py-3 !text-sm !font-bold"
+            />
+            <p className="mt-2 text-[11px] text-slate-500">Inspections can be booked from tomorrow up to 30 days ahead.</p>
           </div>
 
           {/* Time Slots */}

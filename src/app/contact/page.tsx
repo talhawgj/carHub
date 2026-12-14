@@ -78,7 +78,7 @@ export default function ContactPage() {
             <div style={{ fontSize: '2rem', marginBottom: 12 }}>📞</div>
             <h3 style={{ fontWeight: 700, fontSize: '1rem', color: '#f0f5f0', marginBottom: 8 }}>Call Us</h3>
             <p style={{ color: '#9fbbb8', fontSize: '.85rem', marginBottom: 12 }}>Mon-Sat: 9am - 6pm</p>
-            <p style={{ color: '#86e0bc', fontWeight: 800, fontSize: '1.2rem' }}>+92 300 1234567</p>
+            <p style={{ color: 'var(--mint)', fontWeight: 800, fontSize: '1.2rem' }}>+92 309 6444416</p>
           </div>
           <div className="slab" style={{ padding: 24, textAlign: 'center' }}>
             <div style={{ fontSize: '2rem', marginBottom: 12 }}>📍</div>
@@ -89,7 +89,7 @@ export default function ContactPage() {
             <div style={{ fontSize: '2rem', marginBottom: 12 }}>✉️</div>
             <h3 style={{ fontWeight: 700, fontSize: '1rem', color: '#f0f5f0', marginBottom: 8 }}>Email Us</h3>
             <p style={{ color: '#9fbbb8', fontSize: '.85rem', marginBottom: 4 }}>General Inquiries</p>
-            <p style={{ color: '#86e0bc', fontWeight: 700, fontSize: '.95rem' }}>info@chaudharymotors.pk</p>
+            <p style={{ color: 'var(--mint)', fontWeight: 700, fontSize: '.95rem' }}>info@chaudharymotors.pk</p>
           </div>
         </div>
 
@@ -99,12 +99,12 @@ export default function ContactPage() {
           <div style={{ display: 'flex', borderBottom: '1px solid #e5e7eb' }}>
             <button 
               onClick={() => setActiveTab('contact')}
-              style={{ flex: 1, padding: 16, fontWeight: 700, fontSize: '1rem', color: activeTab === 'contact' ? '#86e0bc' : '#9fbbb8', background: activeTab === 'contact' ? '#fff' : '#0f333a', borderBottom: activeTab === 'contact' ? '3px solid #e8612c' : '3px solid transparent' }}>
+              style={{ flex: 1, padding: 16, fontWeight: 700, fontSize: '1rem', color: activeTab === 'contact' ? 'var(--mint)' : '#9fbbb8', background: activeTab === 'contact' ? '#fff' : 'var(--gray-50)', borderBottom: activeTab === 'contact' ? '3px solid #e8612c' : '3px solid transparent' }}>
               General Inquiry
             </button>
             <button 
               onClick={() => setActiveTab('sell')}
-              style={{ flex: 1, padding: 16, fontWeight: 700, fontSize: '1rem', color: activeTab === 'sell' ? '#86e0bc' : '#9fbbb8', background: activeTab === 'sell' ? '#fff' : '#0f333a', borderBottom: activeTab === 'sell' ? '3px solid #e8612c' : '3px solid transparent' }}>
+              style={{ flex: 1, padding: 16, fontWeight: 700, fontSize: '1rem', color: activeTab === 'sell' ? 'var(--mint)' : '#9fbbb8', background: activeTab === 'sell' ? '#fff' : 'var(--gray-50)', borderBottom: activeTab === 'sell' ? '3px solid #e8612c' : '3px solid transparent' }}>
               Sell Your Car
             </button>
           </div>
@@ -158,7 +158,7 @@ export default function ContactPage() {
                 <textarea name="message" required rows={5} value={formData.message} onChange={handleChange} className="form-input" style={{ resize: 'vertical' }} placeholder={activeTab === 'sell' ? 'Provide more details about the car you want to sell...' : 'Write your message here...'} />
               </div>
 
-              <button type="submit" disabled={loading} className="btn-primary" style={{ marginTop: 8, padding: 14, fontSize: '1rem', width: '100%', background: '#1d4a52' }}>
+              <button type="submit" disabled={loading} className="btn-primary" style={{ marginTop: 8, padding: 14, fontSize: '1rem', width: '100%', background: 'var(--surface-raised)' }}>
                 {loading ? 'Sending...' : 'Submit Request'}
               </button>
             </form>

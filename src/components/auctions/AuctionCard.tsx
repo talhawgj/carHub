@@ -105,7 +105,7 @@ export function AuctionCard({ auction }: { auction: AuctionCardData }) {
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20 pointer-events-none" />
 
           <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 pointer-events-none">
-            <span className="chip-3d" style={{ color: '#a6ecd0' }}>
+            <span className="chip-3d" style={{ color: 'var(--orange-light)' }}>
               <Flame className="w-3.5 h-3.5" />
               Live Auction
             </span>

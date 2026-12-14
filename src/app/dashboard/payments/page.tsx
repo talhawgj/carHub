@@ -120,7 +120,7 @@ export default function PaymentsPage() {
             key={f}
             onClick={() => setFilter(f)}
             className={`px-4 py-2.5 text-sm font-medium capitalize border-b-2 transition-colors ${
-              filter === f ? 'border-[#86e0bc] text-[#86e0bc]' : 'border-transparent text-gray-500 hover:text-gray-700'
+              filter === f ? 'border-[color:var(--mint)] text-[color:var(--mint)]' : 'border-transparent text-gray-500 hover:text-gray-700'
             }`}
           >
             {f}
@@ -140,7 +140,7 @@ export default function PaymentsPage() {
           const { label, icon: Icon, color } = statusConfig[payment.status];
           return (
             <div key={payment.id} className="slab border-gray-200 p-5 flex flex-col md:flex-row md:items-center gap-4">
-              <div className="w-11 h-11 rounded-xl bg-[#0d2c33]/5 flex items-center justify-center flex-shrink-0">
+              <div className="w-11 h-11 rounded-xl bg-[var(--surface-2)]/5 flex items-center justify-center flex-shrink-0">
                 <CreditCard className="w-5 h-5 text-[#f0f5f0]" />
               </div>
               <div className="flex-1 min-w-0">

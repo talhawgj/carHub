@@ -101,7 +101,7 @@ export default function AdminAuctionsPage() {
             placeholder="Search by vehicle or seller..."
             value={search}
             onChange={e => setSearch(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#86e0bc]"
+            className="w-full pl-9 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[color:var(--mint)]"
           />
         </div>
         <div className="flex gap-1 border border-gray-200 rounded-lg p-1 bg-gray-50">
@@ -170,7 +170,7 @@ export default function AdminAuctionsPage() {
                 <td className="px-5 py-4 text-center">
                   <a
                     href={`/auctions/${auction.slug}`}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-[#f0f5f0] border border-[#0d2c33]/30 rounded-lg hover:bg-[#0d2c33] hover:text-white transition-colors"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-[#f0f5f0] border border-[color:var(--surface-2)]/30 rounded-lg hover:bg-[var(--surface-2)] hover:text-white transition-colors"
                   >
                     <Eye className="w-3.5 h-3.5" />
                     View

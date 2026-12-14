@@ -8,6 +8,7 @@ import { MAX_CAR_PRICE, parseAndValidateCarPrice, toCarDbPayload } from '@/lib/c
 import GalleryManager from './GalleryManager';
 import type { Car, CarSpecs } from '@/types';
 import type { Database } from '@/types/supabase';
+import { Select } from '@/components/ui/Select';
 
 interface PropertyFormProps {
   initialData?: Car;
@@ -313,7 +314,7 @@ export default function PropertyForm({
             <label className="block text-sm font-medium text-gray-700 mb-1">
               Condition *
             </label>
-            <select
+            <Select
               name="condition"
               value={formData.condition}
               onChange={handleChange}
@@ -323,13 +324,13 @@ export default function PropertyForm({
               <option value="new">New</option>
               <option value="used">Used</option>
               <option value="refurbished">Refurbished</option>
-            </select>
+            </Select>
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
               Fuel Type *
             </label>
-            <select
+            <Select
               name="fuelType"
               value={formData.fuelType}
               onChange={handleChange}
@@ -340,13 +341,13 @@ export default function PropertyForm({
               <option value="diesel">Diesel</option>
               <option value="hybrid">Hybrid</option>
               <option value="electric">Electric</option>
-            </select>
+            </Select>
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
               Transmission *
             </label>
-            <select
+            <Select
               name="transmission"
               value={formData.transmission}
               onChange={handleChange}
@@ -355,7 +356,7 @@ export default function PropertyForm({
             >
               <option value="manual">Manual</option>
               <option value="automatic">Automatic</option>
-            </select>
+            </Select>
           </div>
         </div>
       </div>
@@ -368,7 +369,7 @@ export default function PropertyForm({
           <label className="block text-sm font-medium text-gray-700 mb-1">
             Category
           </label>
-          <select
+          <Select
             name="category"
             value={formData.category}
             onChange={handleChange}
@@ -379,7 +380,7 @@ export default function PropertyForm({
                 {cat.charAt(0).toUpperCase() + cat.slice(1)}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
 
         <div>

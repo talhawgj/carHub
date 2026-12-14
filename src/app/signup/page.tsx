@@ -93,7 +93,7 @@ export default function SignupPage() {
           {/* Header */}
           <div className="text-center space-y-2">
             <Link href="/" className="inline-flex items-center gap-2">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#86e0bc] to-amber-500 flex items-center justify-center text-white shadow-md">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-[var(--mint)] to-amber-500 flex items-center justify-center text-white shadow-md">
                 <Car className="w-6 h-6 stroke-[2.2]" />
               </div>
               <span className="text-2xl font-black text-slate-900 tracking-tight">CarMandi</span>

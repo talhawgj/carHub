@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '@/lib/authContext';
 import NotificationsBadge from './NotificationsBadge';
+import { BrandMark } from '@/components/BrandMark';
 import { 
   Car, 
   Gavel, 
@@ -46,9 +47,7 @@ export default function Navbar() {
           
           {/* Brand Logo */}
           <Link href="/" className="flex items-center gap-3 group whitespace-nowrap shrink-0">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#86e0bc] to-amber-500 flex items-center justify-center text-white shadow-[0_3px_0_#2f8f6e,0_8px_16px_rgba(134,224,188,.35)] group-hover:-translate-y-0.5 transition-transform">
-              <Car className="w-6 h-6 stroke-[2.2]" />
-            </div>
+            <BrandMark size="w-10 h-10" iconSize="w-6 h-6" className="group-hover:-translate-y-0.5 transition-transform" />
             <div>
               <div className="flex items-center gap-1.5">
                 <span className="font-display text-xl font-extrabold text-[#f0f5f0] tracking-tight">CarMandi</span>

@@ -8,6 +8,8 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { getSupabaseClient } from '@/lib/supabase';
 import { usePagination, Pagination } from '@/components/ui/Pagination';
 import { AuctionCard, type AuctionCardData } from '@/components/auctions/AuctionCard';
+import { Select } from '@/components/ui/Select';
+import { CitySelect } from '@/components/ui/CitySelect';
 import { 
   Search, 
   Filter, 
@@ -118,7 +120,6 @@ function AuctionsContent() {
   );
 
   const availableMakes = Array.from(new Set(auctions.map((a) => a.make).filter(Boolean)));
-  const availableCities = Array.from(new Set(auctions.map((a) => a.city).filter(Boolean)));
 
   const handleResetFilters = () => {
     setSearchTerm('');
@@ -163,7 +164,7 @@ function AuctionsContent() {
       {/* Make */}
       <div>
         <label className="block text-xs font-bold text-slate-700 mb-2">Car Brand / Make</label>
-        <select
+        <Select
           value={selectedMake}
           onChange={(e) => setSelectedMake(e.target.value)}
           className="form-input w-full !px-3 !py-2 !text-xs !font-medium"
@@ -174,24 +175,18 @@ function AuctionsContent() {
               {make}
             </option>
           ))}
-        </select>
+        </Select>
       </div>
 
       {/* City */}
       <div>
         <label className="block text-xs font-bold text-slate-700 mb-2">City</label>
-        <select
+        <CitySelect
           value={selectedCity}
           onChange={(e) => setSelectedCity(e.target.value)}
+          allLabel="All Cities"
           className="form-input w-full !px-3 !py-2 !text-xs !font-medium"
-        >
-          <option value="">All Cities</option>
-          {availableCities.map((city) => (
-            <option key={city} value={city}>
-              {city}
-            </option>
-          ))}
-        </select>
+        />
       </div>
 
       {/* Price Range */}
@@ -248,7 +243,7 @@ function AuctionsContent() {
             {/* Sort Selector */}
             <div className="slab flex items-center gap-2 px-3 py-1.5">
               <span className="text-xs font-bold text-slate-400">Sort:</span>
-              <select
+              <Select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
                 className="text-xs font-bold text-slate-800 bg-transparent focus:outline-none cursor-pointer"
@@ -257,7 +252,7 @@ function AuctionsContent() {
                 <option value="price_asc">Lowest Current Bid</option>
                 <option value="price_desc">Highest Current Bid</option>
                 <option value="bids_high">Most Bids</option>
-              </select>
+              </Select>
             </div>
           </div>
         </div>

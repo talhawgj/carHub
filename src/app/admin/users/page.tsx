@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { getSupabaseClient } from '@/lib/supabase';
 import { Users, Search, Shield, User, Phone, Mail, MoreVertical, CheckCircle } from 'lucide-react';
 import { usePagination, Pagination } from '@/components/ui/Pagination';
+import { Select } from '@/components/ui/Select';
 
 interface UserRecord {
   id: string;
@@ -92,20 +93,20 @@ export default function AdminUsersPage() {
             placeholder="Search by name or email..."
             value={search}
             onChange={e => setSearch(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#86e0bc]"
+            className="w-full pl-9 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[color:var(--mint)]"
           />
         </div>
-        <select
+        <Select
           value={roleFilter}
           onChange={e => setRoleFilter(e.target.value as typeof roleFilter)}
-          className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#86e0bc]"
+          className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[color:var(--mint)]"
         >
           <option value="all">All Roles</option>
           <option value="buyer">Buyer</option>
           <option value="seller">Seller</option>
           <option value="inspector">Inspector</option>
           <option value="admin">Admin</option>
-        </select>
+        </Select>
       </div>
 
       {/* User Table */}
@@ -125,7 +126,7 @@ export default function AdminUsersPage() {
               <tr key={user.id} className="hover:bg-gray-50 transition-colors">
                 <td className="px-5 py-4">
                   <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-full bg-[#0d2c33] flex items-center justify-center text-white font-semibold text-sm flex-shrink-0">
+                    <div className="w-9 h-9 rounded-full bg-[var(--surface-2)] flex items-center justify-center text-white font-semibold text-sm flex-shrink-0">
                       {user.name[0]}
                     </div>
                     <div>

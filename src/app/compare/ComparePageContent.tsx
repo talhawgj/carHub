@@ -130,13 +130,13 @@ export function ComparePageContent() {
                   style={{
                     display: 'flex', alignItems: 'center', gap: 12, padding: 12, borderRadius: 12, textAlign: 'left',
                     border: isSelected ? '2px solid #e8612c' : '2px solid #e5e7eb',
-                    background: isSelected ? '#14493f' : '#153a41',
+                    background: isSelected ? '#14493f' : 'var(--surface)',
                     opacity: (!isSelected && selectedCars.length >= 3) ? 0.5 : 1,
                     cursor: (!isSelected && selectedCars.length >= 3) ? 'not-allowed' : 'pointer',
                     transition: 'all .2s'
                   }}
                 >
-                  <div style={{ width: 64, height: 64, borderRadius: 8, background: '#21505a', overflow: 'hidden', flexShrink: 0 }}>
+                  <div style={{ width: 64, height: 64, borderRadius: 8, background: 'var(--gray-200)', overflow: 'hidden', flexShrink: 0 }}>
                     {car.images?.[0] && <img src={car.images[0]} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
                   </div>
                   <div style={{ flex: 1, minWidth: 0 }}>
@@ -144,7 +144,7 @@ export function ComparePageContent() {
                       {car.year} {car.make} {car.model}
                     </h3>
                     <p style={{ fontSize: '.8rem', color: '#9fbbb8', marginTop: 2 }}>Rs. {car.price.toLocaleString()}</p>
-                    {isSelected && <span style={{ fontSize: '.7rem', color: '#86e0bc', fontWeight: 700, marginTop: 4, display: 'block' }}>✓ Selected</span>}
+                    {isSelected && <span style={{ fontSize: '.7rem', color: 'var(--mint)', fontWeight: 700, marginTop: 4, display: 'block' }}>✓ Selected</span>}
                   </div>
                 </button>
               );
@@ -160,14 +160,14 @@ export function ComparePageContent() {
                 <tbody>
                   {/* Images */}
                   <tr>
-                    <td style={{ padding: '16px 20px', fontWeight: 700, color: '#d0dfdc', background: '#0f333a', width: 140, borderBottom: '1px solid #e5e7eb' }}>Vehicle</td>
+                    <td style={{ padding: '16px 20px', fontWeight: 700, color: '#d0dfdc', background: 'var(--gray-50)', width: 140, borderBottom: '1px solid #e5e7eb' }}>Vehicle</td>
                     {cars.map((car) => (
                       <td key={car.id} style={{ padding: 16, borderBottom: '1px solid #e5e7eb', minWidth: 250, verticalAlign: 'top' }}>
-                        <div style={{ position: 'relative', width: '100%', aspectRatio: '4/3', borderRadius: 10, background: '#21505a', overflow: 'hidden', marginBottom: 12 }}>
+                        <div style={{ position: 'relative', width: '100%', aspectRatio: '4/3', borderRadius: 10, background: 'var(--gray-200)', overflow: 'hidden', marginBottom: 12 }}>
                           {car.images?.[0] && <img src={car.images[0]} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
                         </div>
                         <h3 style={{ fontWeight: 800, fontSize: '1.1rem', color: '#f0f5f0' }}>{car.year} {car.make} {car.model}</h3>
-                        <div style={{ fontWeight: 900, fontSize: '1.3rem', color: '#86e0bc', marginTop: 4 }}>Rs. {car.price.toLocaleString()}</div>
+                        <div style={{ fontWeight: 900, fontSize: '1.3rem', color: 'var(--mint)', marginTop: 4 }}>Rs. {car.price.toLocaleString()}</div>
                       </td>
                     ))}
                   </tr>
@@ -190,7 +190,7 @@ export function ComparePageContent() {
                     const rowHasData = cars.some(c => row.render(c) !== '—');
                     if (!rowHasData) return null;
                     return (
-                      <tr key={row.label} style={{ background: i % 2 === 0 ? '#153a41' : '#0f333a' }}>
+                      <tr key={row.label} style={{ background: i % 2 === 0 ? 'var(--surface)' : 'var(--gray-50)' }}>
                         <td style={{ padding: '16px 20px', fontWeight: 600, color: '#b8ccc9', fontSize: '.85rem', borderBottom: '1px solid #f3f4f6' }}>{row.label}</td>
                         {cars.map(c => (
                           <td key={c.id} style={{ padding: '16px', color: '#f0f5f0', fontSize: '.9rem', fontWeight: 500, borderBottom: '1px solid #f3f4f6', textTransform: row.capitalize ? 'capitalize' : 'none' }}>
@@ -203,10 +203,10 @@ export function ComparePageContent() {
 
                   {/* View Details Buttons */}
                   <tr>
-                    <td style={{ padding: '20px', background: '#0f333a' }}></td>
+                    <td style={{ padding: '20px', background: 'var(--gray-50)' }}></td>
                     {cars.map((car: any) => (
                       <td key={car.id} style={{ padding: '20px' }}>
-                        <Link href={`/auctions/${car.slug}`} className="btn-primary" style={{ display: 'block', textAlign: 'center', background: '#1d4a52' }}>
+                        <Link href={`/auctions/${car.slug}`} className="btn-primary" style={{ display: 'block', textAlign: 'center', background: 'var(--surface-raised)' }}>
                           View Live Auction
                         </Link>
                       </td>

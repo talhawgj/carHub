@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { getSupabaseClient } from '@/lib/supabase';
 import { usePagination, Pagination } from '@/components/ui/Pagination';
+import { Select } from '@/components/ui/Select';
 import { 
   ClipboardCheck, 
   Calendar, 
@@ -124,7 +125,7 @@ export default function AdminInspectionsPage() {
             />
           </div>
 
-          <select
+          <Select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
             className="slab px-3 py-2 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-orange-500"
@@ -133,7 +134,7 @@ export default function AdminInspectionsPage() {
             <option value="scheduled">Scheduled</option>
             <option value="pending">Pending</option>
             <option value="completed">Completed</option>
-          </select>
+          </Select>
         </div>
       </div>
 

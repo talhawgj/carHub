@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { getSupabaseClient } from '@/lib/supabase';
 import { MessageSquare, Search, Eye, CheckCircle, Car, Phone, Mail } from 'lucide-react';
 import { usePagination, Pagination } from '@/components/ui/Pagination';
+import { Select } from '@/components/ui/Select';
 
 interface Inquiry {
   id: string;
@@ -103,19 +104,19 @@ export default function AdminInquiriesPage() {
             placeholder="Search by buyer or vehicle..."
             value={search}
             onChange={e => setSearch(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#86e0bc]"
+            className="w-full pl-9 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[color:var(--mint)]"
           />
         </div>
-        <select
+        <Select
           value={statusFilter}
           onChange={e => setStatusFilter(e.target.value as typeof statusFilter)}
-          className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#86e0bc]"
+          className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[color:var(--mint)]"
         >
           <option value="all">All Status</option>
           <option value="new">New</option>
           <option value="contacted">Contacted</option>
           <option value="closed">Closed</option>
-        </select>
+        </Select>
       </div>
 
       {/* Inquiries */}
@@ -157,7 +158,7 @@ export default function AdminInquiriesPage() {
                   </div>
                   <p className="text-sm text-gray-600 line-clamp-1">{inquiry.message}</p>
                 </div>
-                <Eye className={`w-4 h-4 flex-shrink-0 transition-colors ${isExpanded ? 'text-[#86e0bc]' : 'text-[#b8ccc9]'}`} />
+                <Eye className={`w-4 h-4 flex-shrink-0 transition-colors ${isExpanded ? 'text-[color:var(--mint)]' : 'text-[#b8ccc9]'}`} />
               </div>
 
               {isExpanded && (
@@ -170,12 +171,12 @@ export default function AdminInquiriesPage() {
                     <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Contact</p>
                     <div className="flex items-center gap-2 text-sm text-gray-700">
                       <Mail className="w-4 h-4 text-gray-400" />
-                      <a href={`mailto:${inquiry.buyerEmail}`} className="hover:text-[#86e0bc] hover:underline">{inquiry.buyerEmail}</a>
+                      <a href={`mailto:${inquiry.buyerEmail}`} className="hover:text-[color:var(--mint)] hover:underline">{inquiry.buyerEmail}</a>
                     </div>
                     {inquiry.buyerPhone && (
                       <div className="flex items-center gap-2 text-sm text-gray-700">
                         <Phone className="w-4 h-4 text-gray-400" />
-                        <a href={`tel:${inquiry.buyerPhone}`} className="hover:text-[#86e0bc] hover:underline">{inquiry.buyerPhone}</a>
+                        <a href={`tel:${inquiry.buyerPhone}`} className="hover:text-[color:var(--mint)] hover:underline">{inquiry.buyerPhone}</a>
                       </div>
                     )}
                   </div>

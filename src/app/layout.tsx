@@ -4,33 +4,50 @@ import { AuthProvider } from "@/lib/authContext";
 import QueryProvider from "@/components/QueryProvider";
 import AppShell from "@/components/AppShell";
 import { ToastProvider } from "@/components/ui/Toast";
+import { BrandProvider } from "@/components/BrandMark";
+import { getSiteSettings } from "@/lib/site-settings";
+import { buildThemeCss, getTheme } from "@/lib/theme";
 import "./globals.css";
 
 const hanken = Hanken_Grotesk({ subsets: ["latin"], variable: "--font-hanken", display: "swap" });
 const bricolage = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-bricolage", display: "swap" });
 
-export const metadata: Metadata = {
-  title: "CarMandi | Transparent Car Auctions & Verified Marketplace",
-  description: "Pakistan's trusted digital car auction and marketplace. Live 14-day transparent bidding, Autofy 200+ point verified inspections, and direct classifieds.",
-  icons: { icon: "/favicon.svg" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { faviconUrl } = await getSiteSettings();
+  return {
+    title: "CarMandi | Transparent Car Auctions & Verified Marketplace",
+    description: "Pakistan's trusted digital car auction and marketplace. Live 14-day transparent bidding, Autofy 200+ point verified inspections, and direct classifieds.",
+    icons: { icon: faviconUrl || "/favicon.svg" },
+  };
+}
 
-export const viewport: Viewport = {
-  width: "device-width",
-  initialScale: 1,
-  viewportFit: "cover",
-  themeColor: "#092228",
-};
+export async function generateViewport(): Promise<Viewport> {
+  const { themeId } = await getSiteSettings();
+  return {
+    width: "device-width",
+    initialScale: 1,
+    viewportFit: "cover",
+    themeColor: getTheme(themeId).bg,
+  };
+}
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const settings = await getSiteSettings();
+  const themeCss = buildThemeCss(settings.themeId, settings.accentColor);
+
   return (
     <html lang="en" className={`h-full scroll-smooth ${hanken.variable} ${bricolage.variable}`}>
-      <body className="min-h-full flex flex-col antialiased selection:bg-[#86e0bc] selection:text-[#06231c]">
+      <head>
+        <style id="site-theme" dangerouslySetInnerHTML={{ __html: themeCss }} />
+      </head>
+      <body className="min-h-full flex flex-col antialiased selection:bg-[var(--mint)] selection:text-[#06231c]">
         <QueryProvider>
           <AuthProvider>
-            <ToastProvider>
-              <AppShell>{children}</AppShell>
-            </ToastProvider>
+            <BrandProvider logoUrl={settings.logoUrl}>
+              <ToastProvider>
+                <AppShell>{children}</AppShell>
+              </ToastProvider>
+            </BrandProvider>
           </AuthProvider>
         </QueryProvider>
       </body>
