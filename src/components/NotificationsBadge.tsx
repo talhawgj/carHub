@@ -18,7 +18,7 @@ export default function NotificationsBadge() {
         .from('notifications')
         .select('*')
         .eq('user_id', user.id)
-        .order('created_at', { ascending: false })
+        .order('sent_at', { ascending: false })
         .limit(10);
       
       if (!error && data) {
@@ -96,9 +96,9 @@ export default function NotificationsBadge() {
               notifications.map(n => (
                 <div key={n.id} className={`p-4 border-b border-gray-50 ${!n.is_read ? 'bg-indigo-50/50' : ''}`}>
                   <h4 className="text-sm font-bold text-gray-900">{n.title}</h4>
-                  <p className="text-xs text-gray-600 mt-1">{n.message}</p>
+                  <p className="text-xs text-gray-600 mt-1">{n.body}</p>
                   <p className="text-[10px] text-gray-400 mt-2">
-                    {new Date(n.created_at).toLocaleDateString()}
+                    {new Date(n.sent_at).toLocaleDateString()}
                   </p>
                 </div>
               ))
