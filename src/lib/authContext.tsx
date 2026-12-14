@@ -115,15 +115,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     checkSession();
 
-    const supabase = getSupabaseClient();
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (_event: string, session: Session | null) => {
-        await syncUserState(session?.user || null);
-        setLoading(false);
-      }
-    );
-
-    return () => subscription?.unsubscribe();
+    // A missing/invalid Supabase config must not take the whole app down:
+    // stay signed out and let the pages render.
+    try {
+      const supabase = getSupabaseClient();
+      const { data: { subscription } } = supabase.auth.onAuthStateChange(
+        async (_event: string, session: Session | null) => {
+          await syncUserState(session?.user || null);
+          setLoading(false);
+        }
+      );
+      return () => subscription?.unsubscribe();
+    } catch (err) {
+      console.error('Auth listener error:', err);
+      setLoading(false);
+    }
   }, [syncUserState]);
 
   const refreshProfile = async () => {
